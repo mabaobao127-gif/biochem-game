@@ -1,0 +1,221 @@
+<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>生化世界 · 第1章 氨基换手</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:absolute;left:50%;top:50%;transform-origin:center center;display:block;touch-action:none}</style></head><body><canvas id='c' width='1920' height='1080'></canvas><script>
+(function(){'use strict';
+const W=1920,H=1080,LW=480,LH=270;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const lo=document.createElement('canvas');lo.width=LW;lo.height=LH;const g=lo.getContext('2d');
+const SERIF=`'Songti SC','STSong','Noto Serif CJK SC','SimSun','Microsoft YaHei',serif`;
+const BONE='#f4eee2',BONE2='#bfb5a2',RUST='#ff5f3a',CY='#5fd0ff',TEAL='#2f8f8a',GOLD='#ffb25a',GRN='#6fe3a0',RED='#ff4a3a';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>{u=clamp(u);return 1-Math.pow(1-u,3)},sm=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
+function R(n){n=(n+20261210)|0;n=Math.imul(n^n>>>15,1|n);n^=n+Math.imul(n^n>>>7,61|n);return((n^n>>>14)>>>0)/4294967296}
+function rc(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+function tl(x0,y0,x1,y1,r,c){const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const u=n?i/n:0;rc(lerp(x0,x1,u)-r/2,lerp(y0,y1,u)-r/2,r,r,c)}}
+function disc(cx,cy,r,c){g.fillStyle=c;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));g.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1)}}
+function fox(x,gy,mode,t,d,jy,alpha,S){g.save();g.globalAlpha=alpha;const run=mode==='run',ph=t*14,v=n=>n*S;const bob=run?Math.abs(Math.sin(ph))*1.6*S/1.45:Math.sin(t*2)*0.5;const hx0=x-d*v(5),hy0=gy-v(9)-bob+jy,sx=x+d*v(6),sy=gy-v(11)-bob+jy;
+ for(let i=0;i<16;i++){const u=i/15;const tx=hx0-d*u*v(17),ty=hy0+v(2)+u*v(8)-(run?u*v(4):0)+Math.sin(t*3+u*4)*1.4*u*S/1.45;const r=Math.max(1,Math.round(v(4)*(1-u*0.75)));rc(tx-r/2,ty-r/2,r,r,BONE)}
+ const att=[[hx0,hy0,0],[hx0+d*2,hy0,Math.PI],[sx,sy,Math.PI],[sx+d*2,sy,0]];
+ att.forEach((a,i)=>{let fx,fy;if(run){fx=a[0]+d*Math.sin(ph+a[2])*v(5);fy=gy+jy-Math.max(0,Math.cos(ph+a[2]))*v(2.5)}else{fx=a[0]+d*v(i%2?2:-1);fy=gy+jy}tl(a[0],a[1],fx,fy,Math.max(2,Math.round(v(2.4))),i%2?BONE2:BONE)});
+ tl(hx0,hy0,sx,sy,Math.round(v(5)),BONE);const hx=sx+d*v(4),hy=sy-v(3);
+ rc(hx-v(4),hy-v(3),v(8),v(6.5),BONE);rc(hx-d*v(2.5)-v(1),hy-v(7),v(2),v(4.5),BONE);rc(hx+d*v(0.5)-v(1),hy-v(7.5),v(2),v(5),BONE);
+ rc(hx-0.5,hy-v(1.4),1,Math.max(2,v(1.8)),'#000');rc(hx+d*v(3)-0.5,hy-v(1.4),1,Math.max(2,v(1.8)),'#000');g.restore()}
+function tree(x,base,h,w,c){const q=Math.floor(h/3);for(let i=0;i<h;i++){const tier=(i%q)/q;const ww=w*(0.25+0.75*tier)*(0.5+0.5*i/h);rc(x-ww/2,base-h+i,ww,1,c)}rc(x-2,base,4,12,c)}
+function forest(t,spd,nf){const GYo=236;for(let y=0;y<LH;y+=2){const k=y/LH;g.fillStyle='rgb('+(lerp(3,9,k)|0)+','+(lerp(9,22,k)|0)+','+(lerp(13,19,k)|0)+')';g.fillRect(0,y,LW,2)}
+ g.globalAlpha=0.10;disc(385,42,34,'#9fd8c8');g.globalAlpha=0.5;disc(385,42,16,'#d8f4ea');g.globalAlpha=1;if(FH)FH(t);
+ [['#06130f',150,70,28,16,1],['#040d0a',200,115,44,10,2]].forEach(a=>{for(let i=0;i<a[4];i++){const sp=LW+90;const x=((i*sp/a[4]+R(i+a[5]*40)*18-t*a[5]*(spd||1.2))%sp+sp)%sp-45;tree(x,a[1],a[2]+R(i+a[5]*7)*20,a[3],a[0])}g.fillStyle='rgba(120,170,150,0.045)';g.fillRect(0,a[1]-30,LW,60)});
+ (nf?[]:[[16,250,190,70],[78,250,150,52],[410,250,200,74],[466,250,160,56]]).forEach((a,i)=>tree(a[0]+Math.sin(t*0.5+i)*0.6,a[1],a[2],a[3],'#020605'));
+ rc(0,GYo,LW,LH-GYo,'#020605');rc(0,GYo,LW,1,'#0e2a22');
+ for(let i=0;i<26;i++){const tw=Math.sin(t*2+i*3)*0.5+0.5;const x=R(i+500)*LW+Math.sin(t*0.6+i)*8,y=60+R(i+520)*170+Math.cos(t*0.5+i)*5;g.globalAlpha=0.15+0.7*tw;rc(x,y,2,2,'#c8f59a');g.globalAlpha=0.12*tw;disc(Math.round(x),Math.round(y),4,'#c8f59a');g.globalAlpha=1}}
+function castle(x,b,sc,t){const c='#0a1618',c2='#10252a';
+ rc(x-34*sc,b-70*sc,68*sc,70*sc,c);for(let i=0;i<7;i++)rc(x-34*sc+i*10.5*sc,b-77*sc,6*sc,7*sc,c);
+ [[-46,100],[46,112]].forEach(a=>{const tx=x+a[0]*sc,h=a[1]*sc,w=18*sc;rc(tx-w/2,b-h,w,h,c2);const rh=Math.round(26*sc);for(let r=0;r<rh;r++){const ww=w*(1-r/rh)+1;rc(tx-ww/2,b-h-r,ww,1,c)}rc(tx,b-h-rh-5*sc,1,5*sc,c)});
+ [[-46,70],[46,80],[-12,45],[14,45],[0,30]].forEach((a,i)=>{const f=0.55+0.45*Math.sin(t*3+i*2.1);g.globalAlpha=f;rc(x+a[0]*sc-1.5*sc,b-a[1]*sc,3*sc,5*sc,'#ffb25a');g.globalAlpha=0.15*f;disc(Math.round(x+a[0]*sc),Math.round(b-a[1]*sc+2),Math.max(3,Math.round(7*sc)),'#ffb25a');g.globalAlpha=1})}
+const GND=190;
+function rainSky(){for(let y=0;y<LH;y+=2){const k=clamp(Math.pow(y/GND,1.6));g.fillStyle='rgb('+Math.round(lerp(8,48,k))+','+Math.round(lerp(4,19,k))+','+Math.round(lerp(3,10,k))+')';g.fillRect(0,y,LW,2)}}
+function farCity(t,sp){for(let i=0;i<9;i++){const w=16+R(i)*20,h=40+R(i+50)*55,x=((i*64+R(i+9)*20-t*sp)%(LW+80)+(LW+80))%(LW+80)-40;rc(x,GND-h,w,h,'#170a07');for(let j=0;j<5;j++){if(R(i*9+j+300)<0.5&&Math.sin(t*2+i*3+j)>0.2)rc(x+3+(j%2)*6,GND-h+8+j*9,2,1,'rgba(255,95,58,0.45)')}}rc(0,GND-60,LW,2,'#1b0d09');rc(0,GND-56,LW,1,'#120806');g.fillStyle='rgba(255,95,58,0.05)';g.fillRect(0,GND-34,LW,34)}
+function wetGround(t){rc(0,GND,LW,LH-GND,'#0c0504');rc(0,GND,LW,1,'#4a2012');for(let y=GND+2;y<LH;y+=3){g.fillStyle='rgba(255,120,70,'+(0.05*Math.sin(t*1.5+y)+0.05)+')';g.fillRect(0,y,LW,1)}
+ for(let i=0;i<10;i++){const u=(t*0.7+R(i+700))%1,x=R(i+710)*LW,y=GND+8+R(i+720)*60,w=2+u*9;g.fillStyle='rgba(210,170,140,'+(0.35*(1-u))+')';g.fillRect(Math.round(x-w),Math.round(y),Math.round(w*2),1);g.fillRect(Math.round(x-w*0.6),Math.round(y+1),Math.round(w*1.2),1)}}
+function rain(t){for(let i=0;i<170;i++){const sp=90+R(i)*70,x=((R(i+1000)*(LW+120)-t*sp*0.35)%(LW+120)+LW+120)%(LW+120)-20,y=((R(i+2000)*LH+t*sp)%LH+LH)%LH;g.fillStyle='rgba(215,190,165,'+(0.18+R(i+3000)*0.3)+')';for(let k=0;k<5;k++)g.fillRect(Math.round(x+k*0.4),Math.round(y-k*1.2),1,1)}}
+function foxRef(x,gy,md,t,S,al){g.save();g.beginPath();g.rect(0,GND,LW,LH-GND);g.clip();g.translate(0,2*gy);g.scale(1,-1);fox(x,gy,md,t,1,0,al*0.2,S);g.restore()}
+function castleW(x,b,sc,t){const c='#1a0d09',c2='#241210',ed='#4a2012',rf='#0d0605';
+ rc(x-34*sc,b-70*sc,68*sc,70*sc,c);rc(x-34*sc,b-70*sc,68*sc,1,ed);for(let i=0;i<7;i++)rc(x-34*sc+i*10.5*sc,b-77*sc,6*sc,7*sc,c);
+ [[-46,100],[46,112]].forEach(a=>{const tx=x+a[0]*sc,h=a[1]*sc,w=18*sc;rc(tx-w/2,b-h,w,h,c2);rc(tx-w/2,b-h,1,h,ed);const rh=Math.round(26*sc);for(let r=0;r<rh;r++){const ww=w*(1-r/rh)+1;rc(tx-ww/2,b-h-r,ww,1,rf)}rc(tx,b-h-rh-5*sc,1,5*sc,rf)});
+ [[-46,70],[46,80],[-12,45],[14,45],[0,30]].forEach((a,i)=>{const f=0.55+0.45*Math.sin(t*3+i*2.1);g.globalAlpha=f;rc(x+a[0]*sc-1.5*sc,b-a[1]*sc,3*sc,5*sc,'#ff7a3a');g.globalAlpha=0.15*f;disc(Math.round(x+a[0]*sc),Math.round(b-a[1]*sc+2),Math.max(3,Math.round(7*sc)),'#ff5f3a');g.globalAlpha=1})}
+function fxS1(t){return t<1.8?146:t<6?lerp(146,235,ease((t-1.8)/4.2)):t<7.6?235:lerp(235,300,clamp((t-7.6)/6.1))}
+function scene1(t){const k=clamp(t/13),cs=lerp(0.45,0.8,k),ccx=lerp(398,356,k);
+ rainSky();farCity(t,1.5);castleW(ccx,GND,cs,t);
+ for(let i=0;i<4;i++){const x=((i*170+40-t*6)%(LW+120)+(LW+120))%(LW+120)-60;rc(x,0,12,GND,'#0b0504');rc(x+12,0,1,GND,'#2a130c')}
+ wetGround(t);
+ const fx=fxS1(t),mv=(t>=1.8&&t<6)||t>=7.6,md=mv?'run':'idle';
+ foxRef(fx,GND,md,t*0.5,0.95,1);fox(fx,GND,md,t*0.5,1,0,1,0.95);
+ rain(t)}
+function scene2(s){
+ rainSky();farCity(s,0.8);
+ const u=gT>0?st-gT:-1,op=u>0?sm(0.2,2.2,u):0,WALL='#1a0d09',TW='#241210',ED='#4a2012',RF='#0d0605';
+ rc(100,112,280,78,WALL);for(let y=118;y<190;y+=10){rc(100,y,280,1,'rgba(255,120,70,0.07)');for(let x=100+((y/10|0)%2)*14;x<380;x+=28)rc(x,y,1,10,'rgba(255,120,70,0.06)')}
+ rc(100,112,280,1,ED);for(let x=100;x<380;x+=16)rc(x,104,10,8,WALL);
+ [58,378].forEach((tx,ti)=>{rc(tx,72,44,118,TW);rc(tx,72,1,118,ED);for(let r=0;r<26;r++){const ww=50*(1-r/26)+1;rc(tx+22-ww/2,72-r,ww,1,RF)}rc(tx+22,40,1,6,RF);for(let k=0;k<3;k++){g.globalAlpha=0.6+0.4*Math.sin(s*3+ti*2+k);rc(tx+19,92+k*30,6,10,'#ff7a3a');g.globalAlpha=1}});
+ rc(190,132,100,14,'#241210');rc(190,132,100,1,ED);rc(190,145,100,1,ED);
+ rc(206,146,68,44,'#2a1a14');rc(212,150,56,40,'rgb('+(lerp(8,200,op)|0)+','+(lerp(6,105,op)|0)+','+(lerp(6,55,op)|0)+')');
+ const lw=28*(1-op);if(lw>0.5){rc(212,150,lw,40,'#241a12');rc(268-lw,150,lw,40,'#241a12');for(let y=154;y<190;y+=8){rc(212,y,lw,1,'#3a2a1c');rc(268-lw,y,lw,1,'#3a2a1c')}if(op<0.6){rc(233,172,2,4,'#ff7a3a');rc(245,172,2,4,'#ff7a3a')}}
+ wetGround(s);
+ if(op>0){for(let y=GND+1;y<GND+50;y++){const w=24+(y-GND)*0.9;g.fillStyle='rgba(255,140,80,'+(0.22*op*(1-(y-GND)/50))+')';g.fillRect(Math.round(240-w),y,Math.round(w*2),1)}}
+ [186,294].forEach((x,i)=>{rc(x,166,2,22,'#3a2418');const f=1+0.25*Math.sin(s*12+i*3);g.globalAlpha=0.1;disc(x+1,162,Math.round(16*f),'#ff7a3a');g.globalAlpha=0.9;disc(x+1,162,Math.round(3*f),'#ff7a3a');rc(x,160,2,3,'#fff1c4');g.globalAlpha=1});
+ let fxp,gy=GND,Sx=1.0,al=1,md='idle';
+ if(u>0){const p=clamp((u-1.6)/2.4);fxp=lerp(170,240,p);gy=lerp(GND,GND-6,p);Sx=lerp(1.0,0.7,p);al=1-sm(0.8,1,p);md=p>0&&p<1?'run':'idle'}else{const p=clamp(s/4.5);fxp=lerp(-30,170,ease(p));md=p<1?'run':'idle'}
+ foxRef(fxp,gy,md,s*0.9,Sx,al);fox(fxp,gy,md,s*0.9,1,0,al,Sx);
+ rain(s)}
+function openBg(t){if(t<13.7)scene1(t);else scene2(Math.max(0,t-S2))}
+function labBg(t){for(let y=0;y<LH;y+=2){const k=y/LH;g.fillStyle='rgb('+(lerp(5,10,k)|0)+','+(lerp(14,30,k)|0)+','+(lerp(18,34,k)|0)+')';g.fillRect(0,y,LW,2)}
+ for(let x=0;x<LW;x+=24)rc(x,0,1,166,'rgba(60,150,150,0.06)');for(let y=0;y<166;y+=24)rc(0,y,LW,1,'rgba(60,150,150,0.06)');
+ for(let i=0;i<6;i++){const x=30+i*80;rc(x,34,50,3,'#17353a');for(let j=0;j<4;j++)rc(x+4+j*12,14,6,20,'rgba(95,208,255,'+(0.22+0.14*Math.sin(t*1.5+i+j))+')')}
+ rc(0,166,LW,LH-166,'#07191c');rc(0,166,LW,1,'#1f5a5c');for(let x=0;x<LW;x+=40)rc(x,167,1,LH-167,'rgba(60,150,150,0.1)');
+ fox(46,166,'idle',t,1,0,1,2.0)}
+const DX=120,DY=70,SL=130;
+const CH={C3:['CH₃',null,'COOH'],C5:['HOOC','CH₂','CH₂',null,'COOH'],C4:['HOOC','CH₂',null,'COOH']};
+const NM={C3:{NH2:['丙氨酸','Ala'],O:['丙酮酸','Pyr']},C5:{NH2:['谷氨酸','Glu'],O:['α-酮戊二酸','α-KG']},C4:{NH2:['天冬氨酸','Asp'],O:['草酰乙酸','OAA']}};
+function mol(id,slot,cx,cy,k){return{id:id,slot:slot,s0:slot,cx:cx,cy:cy,k:k,a:1}}
+function np(m,i){const n=CH[m.id].length;return{x:m.cx+(i-(n-1)/2)*DX*m.k,y:m.cy+((((n-2-i)%2)+2)%2===0?-DY/2:DY/2)*m.k}}
+function sa(m){const n=CH[m.id].length,p=np(m,n-2);return{x:p.x,y:p.y,sx:p.x,sy:p.y-SL*m.k}}
+function drawBase(m){const ch=CH[m.id],n=ch.length,k=m.k;ctx.save();ctx.globalAlpha=m.a;ctx.lineCap='round';ctx.strokeStyle=BONE;ctx.lineWidth=10*k;
+ for(let i=0;i<n-1;i++){const a=np(m,i),b=np(m,i+1),L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;const ra=ch[i]?(i===0?58:34)*k:0,rb=ch[i+1]?(i+1===n-1?58:34)*k:0;ctx.beginPath();ctx.moveTo(a.x+ux*ra,a.y+uy*ra);ctx.lineTo(b.x-ux*rb,b.y-uy*rb);ctx.stroke()}
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BONE;ctx.font='500 '+Math.round(44*k)+'px '+SERIF;
+ ch.forEach((s,i)=>{const p=np(m,i);if(s)ctx.fillText(s,p.x,p.y);else{ctx.beginPath();ctx.arc(p.x,p.y,11*k,0,7);ctx.fill()}});ctx.restore()}
+function item(type,bx,by,x,y,k,pul){const dx=x-bx,dy=y-by,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux;ctx.save();ctx.lineCap='round';
+ if(type==='NH2'||type==='NH3'){const col=type==='NH3'?RED:RUST;ctx.strokeStyle=col;ctx.lineWidth=9*k;if(type==='NH2'){ctx.beginPath();ctx.moveTo(bx+ux*10*k,by+uy*10*k);ctx.lineTo(x-ux*30*k,y-uy*30*k);ctx.stroke()}
+  ctx.shadowColor=col;ctx.shadowBlur=(26+(pul||0)*20)*k;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-56*k,y-32*k,112*k,64*k,18*k);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#1a0a05';ctx.font='700 '+Math.round(40*k)+'px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(type==='NH3'?'NH₃':'NH₂',x,y+2*k)}
+ else{ctx.strokeStyle=CY;ctx.lineWidth=6*k;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(bx+ux*10*k+px*7*k*s,by+uy*10*k+py*7*k*s);ctx.lineTo(x-ux*28*k+px*7*k*s,y-uy*28*k+py*7*k*s);ctx.stroke()}
+  ctx.shadowColor=CY;ctx.shadowBlur=22*k;ctx.fillStyle=CY;ctx.beginPath();ctx.arc(x,y,30*k,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#04202c';ctx.font='700 '+Math.round(40*k)+'px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('O',x,y+2*k)}
+ ctx.restore()}
+function drawName(m,hide,yy){const v=hide?['？？？','?']:NM[m.id][m.slot];const y=yy||(m.cy+(DY/2+150)*m.k);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=m.a;ctx.font='700 '+Math.round(44*Math.max(m.k,0.8))+'px '+SERIF;ctx.fillStyle=BONE;ctx.fillText(v[0],m.cx,y);ctx.font='400 26px '+SERIF;ctx.fillStyle=BONE2;ctx.fillText(v[1],m.cx,y+40);ctx.restore()}
+function annot(m){const k=m.k,n=CH[m.id].length,a=np(m,0),b=np(m,n-1),s=sa(m),by=m.cy+(DY/2+55)*k;ctx.save();ctx.textBaseline='middle';
+ ctx.strokeStyle=BONE2;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x-40*k,by-12);ctx.lineTo(a.x-40*k,by);ctx.lineTo(b.x+40*k,by);ctx.lineTo(b.x+40*k,by-12);ctx.stroke();
+ ctx.fillStyle=BONE;ctx.textAlign='center';ctx.font='600 34px '+SERIF;ctx.fillText('碳骨架',(a.x+b.x)/2,by+32);
+ ctx.fillStyle=RUST;ctx.textAlign='left';ctx.font='600 36px '+SERIF;ctx.fillText('← 氨基 –NH₂',s.sx+78*k,s.sy);
+ ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText('羧基 –COOH',b.x+75*k,b.y-6);ctx.restore()}
+function glucose(cx,cy,k){ctx.save();ctx.strokeStyle=BONE;ctx.lineWidth=8*k;ctx.lineCap='round';const P2=[];for(let i=0;i<6;i++){const an=-Math.PI/2+i*Math.PI/3;P2.push([cx+Math.cos(an)*70*k,cy+Math.sin(an)*70*k])}
+ ctx.beginPath();P2.forEach((q,i)=>{i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke();ctx.lineWidth=6*k;ctx.font='500 '+Math.round(30*k)+'px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';
+ P2.forEach((q,i)=>{const an=-Math.PI/2+i*Math.PI/3;if(i===0){ctx.fillStyle='#10272a';ctx.beginPath();ctx.arc(q[0],q[1],20*k,0,7);ctx.fill();ctx.fillStyle=BONE;ctx.fillText('O',q[0],q[1]);return}ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+Math.cos(an)*24*k,q[1]+Math.sin(an)*24*k);ctx.stroke();ctx.fillStyle=BONE;ctx.fillText(i===5?'CH₂OH':'OH',q[0]+Math.cos(an)*(i===5?66:44)*k,q[1]+Math.sin(an)*(i===5?66:44)*k)});ctx.restore()}
+function wrap(s,x,y,mw,lh){let line='',yy=y;for(const ch of s){const w=ctx.measureText(line+ch).width;if(w>mw&&line){ctx.fillText(line,x,yy);line=ch;yy+=lh}else line+=ch}ctx.fillText(line,x,yy);return yy}
+let ac=null;const BGM=new Audio('bgm.mp3');BGM.loop=true;BGM.preload='auto';BGM.volume=0;let bgmOn=false,bgmMute=false,bgmV=0;function bgmGo(){if(bgmOn)return;bgmOn=true;BGM.play().catch(()=>{bgmOn=false})}(function bgmFade(){const tg=(bgmMute||document.hidden)?0:0.12;bgmV+=(tg-bgmV)*0.04;BGM.volume=Math.max(0,Math.min(1,bgmV));setTimeout(bgmFade,50)})();addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M')bgmMute=!bgmMute});document.addEventListener('visibilitychange',()=>{if(document.hidden)BGM.pause();else if(bgmOn)BGM.play().catch(()=>{})});function au(){bgmGo();if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
+function tone(f,d,ty,v,f2){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.linearRampToValueAtTime(f2,n+d);gn.gain.setValueAtTime(v||0.06,n);gn.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(gn);gn.connect(ac.destination);o.start(n);o.stop(n+d)}
+let step='open',st=0,mx=0,my=0,btns=[],Q=null,P=null,flash=0,free=0,freeT=0,drag=null,SW=null,fbText='',fbCol=RED,M=null,od=-1,odT=0,pull={ph:0,t:0,pos:null},acc={},banT=-1,tr={ph:0};
+const LINES=['……你终于进来了。','欢迎来到「生化世界·氨基酸代谢研究所」。','肝细胞车间的血氨报警了：一个氨基从氨基酸身上离开，下落不明。','你的任务：跟着这个氨基，查清它去了哪里。'];
+function addBtn(label,x,y,w,h,fn){btns.push({label:label,x:x,y:y,w:w,h:h,fn:fn})}
+function go(s){step=s;st=0;btns=[];Q=null;P=null;fbText='';drag=null;const e=ST[s].enter;if(e)e()}
+function ask(title,opts,onOK,next){P=null;Q={title:title,opts:opts.map(o=>Object.assign({},o)),fb:'',ok:false,onOK:onOK,next:next,rects:[]}}
+function pick(i){const o=Q.opts[i];if(o.ok){Q.ok=true;Q.fb=o.fb;tone(660,0.15,'triangle',0.08);tone(990,0.3,'triangle',0.06);if(Q.onOK)Q.onOK();addBtn('继续 ▶',1560,950,240,56,Q.next)}else{o.bad=true;Q.fb=o.fb;tone(160,0.3,'sawtooth',0.06)}}
+function swUpdate(dt){if(SW.dir)SW.sp=clamp(SW.sp+SW.dir*dt/3.4);SW.A.slot=SW.sp<0.5?SW.A.s0:SW.B.s0;SW.B.slot=SW.sp<0.5?SW.B.s0:SW.A.s0}
+function drawSW(){const A=SW.A,B=SW.B,sp=SW.sp,u=clamp((sp-0.15)/0.7),e=u*u*(3-2*u),a=sa(A),b=sa(B);drawBase(A);drawBase(B);
+ let nx=lerp(a.sx,b.sx,e),ny=lerp(a.sy,b.sy,e)-Math.sin(Math.PI*e)*110,ox=lerp(b.sx,a.sx,e),oy=lerp(b.sy,a.sy,e)-Math.sin(Math.PI*e)*35;
+ const no=u<0.5?a:b,oo=u<0.5?b:a;if(SW.drag){nx=SW.drag.x;ny=SW.drag.y}
+ item('O',oo.x,oo.y,ox,oy,1);item('NH2',no.x,no.y,nx,ny,1,(e>0&&e<1)||SW.drag?1:0);const hid=SW.hide&&sp>=0.5;drawName(A,hid);drawName(B,hid)}
+let FZ=null,gT=-1,S2=14,pl={s:0,t:0},FH=null;
+const PLT=[['搬运工登场：PLP','转氨酶里住着一个搬运工：PLP（磷酸吡哆醛，维生素 B6 的活性形式）。它现在空着手。丙氨酸进场了。'],['第一步：PLP 接走氨基','PLP 从丙氨酸手里接过氨基，自己变成 PMP（磷酸吡哆胺）。丙氨酸失去氨基，成了丙酮酸，离场。'],['PMP 抱着氨基，等下一位','PMP 手里抱着氨基。α-酮戊二酸进场了。'],['第二步：把氨基交出去','PMP 把氨基交给 α-酮戊二酸，自己变回 PLP；α-酮戊二酸得到氨基，成了谷氨酸。'],['一个来回完成','PLP ⇄ PMP：先接氨基、再交氨基，搬运工自己没有消耗，又空着手等下一个氨基酸。所以转氨酶的辅酶是 PLP。']];
+function setPl(){P={title:PLT[pl.s][0],text:PLT[pl.s][1]};fbText='';if(btns[0])btns[0].label=pl.s>=4?'做一道题 ▶':'下一步 ▶'}
+function drawPl(){const s=pl.s,t=pl.t,e=ease(t/1.6);
+ if((s===1||s===3)&&t>0.8&&!pl['f'+s]){pl['f'+s]=1;flash=0.2;tone(700,0.25,'triangle',0.07)}
+ ctx.save();ctx.fillStyle='rgba(30,80,90,0.28)';ctx.strokeStyle=CY;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(500,180,960,470,40);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=CY;ctx.font='600 30px '+SERIF;ctx.fillText('转氨酶（氨基转移酶）',980,215);
+ for(let i=0;i<5;i++){ctx.fillStyle=i<=s?GOLD:'rgba(150,150,150,0.4)';ctx.beginPath();ctx.arc(980+(i-2)*36,248,8,0,7);ctx.fill()}ctx.restore();
+ const aa=s===2?1-e:(s>2?0:1);
+ const A=mol('C3',(s>=2||(s===1&&e>=0.5))?'O':'NH2',s===0?lerp(250,690,e):690,s===2?470-60*e:470,0.6);A.a=aa;
+ const K=mol('C5',((s===3&&e>=0.5)||s>=4)?'NH2':'O',s<2?1800:(s===2?lerp(1800,1250,e):1250),470,0.5);
+ const saA=sa(A),saK=sa(K),H={x:1050,y:390};
+ if(s<=2){ctx.save();ctx.globalAlpha=aa;drawBase(A);if(s!==0)item('O',saA.x,saA.y,saA.sx,saA.sy,A.k);drawName(A,false);ctx.restore()}
+ if(s>=2){const dockK=(s===3&&e>=1)||s>=4;drawBase(K);if(!dockK)item('O',saK.x,saK.y,saK.sx,saK.sy,K.k);drawName(K,false)}
+ const holding=(s===1&&e>=0.5)||s===2||(s===3&&e<0.5),PX=980,PY=470;
+ ctx.save();ctx.strokeStyle=GOLD;ctx.lineWidth=9;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=GOLD;ctx.shadowBlur=18+8*Math.sin(st*3);ctx.beginPath();for(let i=0;i<6;i++){const an=Math.PI/6+i*Math.PI/3,x=PX+Math.cos(an)*62,y=PY+Math.sin(an)*62;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.moveTo(PX+54,PY-31);ctx.lineTo(H.x-8,H.y+34);ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=GOLD;ctx.font='700 38px '+SERIF;ctx.fillText('B6',PX,PY);if(!holding){ctx.font='700 34px '+SERIF;ctx.fillText('–CHO',H.x+10,H.y)}
+ ctx.font='700 46px '+SERIF;ctx.fillText(holding?'PMP':'PLP',PX,PY+110);ctx.fillStyle=BONE2;ctx.font='400 26px '+SERIF;ctx.fillText(holding?'磷酸吡哆胺 · 抱着氨基':'磷酸吡哆醛 · 空着手',PX,PY+150);ctx.restore();
+ let np_=null;if(s===1)np_={x:lerp(saA.sx,H.x,e),y:lerp(saA.sy,H.y,e)-Math.sin(Math.PI*e)*70};else if(s===2)np_=H;else if(s===3&&e<1)np_={x:lerp(H.x,saK.sx,e),y:lerp(H.y,saK.sy,e)-Math.sin(Math.PI*e)*70};
+ if(s===0)item('NH2',saA.x,saA.y,saA.sx,saA.sy,A.k);if((s===3&&e>=1)||s>=4)item('NH2',saK.x,saK.y,saK.sx,saK.sy,K.k);if(np_)item('NH2',np_.x,np_.y,np_.x,np_.y,0.7)}
+const ST={
+open:{enter(){od=-1;odT=0;freeT=0;free=0;gT=-1},
+ down(){if(st<S2){st=S2;return}if(od<0||od>=LINES.length)return;const full=(st-odT)*22>=LINES[od].length;if(!full){odT=st-100;return}od++;odT=st;if(od>=LINES.length){gT=st;tone(110,2,'sawtooth',0.05,55)}},
+ draw(dt){const t=st;if(t>=S2+5&&od<0&&gT<0){od=0;odT=st}
+  if(FZ!==null&&gT>0)gT=st-FZ;if(gT>0&&st-gT>4.4){flash=1;go('why');return}
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,90);ctx.fillRect(0,H-90,W,90);
+  const cap=(c,tt)=>{const a=sm(c[0],c[0]+0.8,tt)*(1-sm(c[1]-0.8,c[1],tt));if(a>0){ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BONE;ctx.font='400 40px '+SERIF;ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillText(c[2],W/2,935);ctx.restore()}};
+  if(t<13.7){[[1.6,5,'深夜。雨一直在下。'],[6.2,9.6,'雨幕之间，有什么在悄悄移动……'],[10,13,'远处的古堡亮着灯。']].forEach(c=>cap(c,t))}
+  else{const s=t-S2;ctx.save();ctx.globalAlpha=sm(0.5,2.5,s);ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#ffb25a';ctx.shadowBlur=14;ctx.fillStyle=GOLD;ctx.font='700 38px '+SERIF;ctx.fillText('生化世界 · 氨基酸代谢研究所',W/2,364);ctx.restore();
+   [[0.8,3.4,'古堡门前。'],[3.4,5.6,'门内传来一个声音……']].forEach(c=>cap(c,s));
+   if(od>=3){ctx.save();ctx.globalAlpha=sm(0,1,st-odT);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=RUST;ctx.font='600 40px '+SERIF;ctx.fillText('▍任务 追踪一个氨基 · 查清它的去向',W/2,500);ctx.restore()}}
+  if(od>=0&&od<LINES.length){const L=LINES[od],n=Math.floor((st-odT)*22),s2=L.substring(0,n);ctx.save();ctx.fillStyle='rgba(12,6,4,0.8)';ctx.fillRect(260,840,1400,150);ctx.strokeStyle='rgba(200,120,70,0.55)';ctx.lineWidth=2;ctx.strokeRect(260,840,1400,150);ctx.fillStyle='rgba(12,6,4,0.95)';ctx.fillRect(284,814,120,46);ctx.strokeRect(284,814,120,46);ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='400 30px '+SERIF;ctx.fillStyle=RUST;ctx.fillText('???',344,838);ctx.textAlign='left';ctx.font='400 44px '+SERIF;ctx.fillStyle=BONE;ctx.fillText(s2,300,910);if(n>=L.length&&Math.floor(st*2)%2===0){ctx.textAlign='right';ctx.font='400 24px '+SERIF;ctx.fillStyle=BONE2;ctx.fillText('点击继续 ▶',1640,968)}ctx.restore()}
+  if(t<S2&&t>2&&Math.floor(t*2)%2===0){ctx.save();ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='400 24px '+SERIF;ctx.fillStyle=BONE2;ctx.fillText('点击跳过',1860,1038);ctx.restore()}
+  const fa=sm(12.2,13.6,t)*(1-sm(13.8,15,t));if(fa>0){ctx.fillStyle='rgba(0,0,0,'+fa+')';ctx.fillRect(0,0,W,H)}}},
+why:{enter(){M=mol('C3','NH2',960,320,1.5);ask('丙氨酸送到车间了。开工之前先想一想：为什么要先把氨基从氨基酸上拆下来？',[{t:'碳骨架还要去造糖、供能，所以氨基得先摘掉',ok:1,fb:'对。氨基酸分解时，碳骨架（α-酮酸）要进入糖代谢和三羧酸循环，氨基必须先处理。'},{t:'氨基酸太大，进不了细胞',fb:'不是大小的问题。想想碳骨架接下来要去哪。'},{t:'氨基本身就是主要的能量来源',fb:'能量主要来自碳骨架，氨基积累反而有毒。'}],null,()=>go('pull'))},
+ draw(){M.k=1.5*(0.5+0.5*ease(st/1.6));const a=sa(M);drawBase(M);annot(M);item('NH2',a.x,a.y,a.sx,a.sy,M.k);drawName(M,false)}},
+pull:{enter(){M=mol('C3','NH2',960,320,1.5);pull={ph:0,t:0,pos:null,btn:false,lb:-1};freeT=0;P={title:'任务一：把氨基拆下来',text:'按住 –NH₂，用鼠标把它从碳骨架上拖开。'}},
+ down(){if(pull.ph===0){const a=sa(M);if(Math.hypot(mx-a.sx,my-a.sy)<90)drag={x:mx,y:my}}},
+ move(){if(pull.ph===0&&drag){const a=sa(M);if(Math.hypot(drag.x-a.sx,drag.y-a.sy)>170){pull.ph=1;pull.t=0;pull.pos={x:drag.x,y:drag.y};drag=null;freeT=8.6;P.title='⚠ 警报';P.text='氨有毒，不能直接拆！';fbText='游离氨读数飙升。氨基不能就这样裸奔。'}}},
+ draw(dt){const a=sa(M);drawBase(M);
+  if(pull.ph===0){annot(M);const p=drag?drag:{x:a.sx,y:a.sy};item('NH2',a.x,a.y,p.x,p.y,M.k,drag?1:0)}
+  else if(pull.ph===1){pull.t+=dt;const sh=Math.sin(st*40)*6;ctx.save();ctx.fillStyle='rgba(255,0,0,'+(0.10+0.08*Math.sin(st*12))+')';ctx.fillRect(0,0,W,H);ctx.restore();item('NH3',0,0,pull.pos.x+sh,pull.pos.y,M.k,1);
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=RED;ctx.font='700 70px '+SERIF;ctx.shadowColor='#000';ctx.shadowBlur=14;ctx.fillText('⚠ 警报：氨有毒，不能直接拆！',W/2,560);ctx.restore();
+   const bk=Math.floor(st*4);if(bk!==pull.lb){pull.lb=bk;tone(880,0.14,'square',0.04)}
+   if(pull.t>3){pull.ph=2;pull.t=0;freeT=0;P.title='氨基放回去了';P.text='直接拆会产生游离氨，读数飙红。必须先找到一个接收者，把氨基安全地接走。';fbText=''}}
+  else{pull.t+=dt;const u=ease(pull.t/1.0),px=lerp(pull.pos.x,a.sx,u),py=lerp(pull.pos.y,a.sy,u);item(u>0.8?'NH2':'NH3',a.x,a.y,px,py,M.k,0);
+   if(pull.t>1.1&&!pull.btn){pull.btn=true;addBtn('去找接收者 ▶',1560,950,280,56,()=>go('accept'))}}
+  drawName(M,false)}},
+accept:{enter(){M=mol('C3','NH2',390,330,0.85);acc={cards:[{id:'glc',cx:900},{id:'pyr',cx:1240},{id:'akg',cx:1640}],pyr:mol('C3','O',1240,350,0.75),akg:mol('C5','O',1640,350,0.62),go:0};P={title:'任务一：给氨基找一个接收者',text:'氨基不能裸奔。车间里有三样东西，点击你认为能接住氨基的那一个。'}},
+ down(){for(const c of acc.cards){if(Math.abs(mx-c.cx)<190&&my>170&&my<620){if(c.id==='glc'){fbText='葡萄糖没有 α-酮酸那样的羰基（C=O）位置，氨基插不上。';fbCol=RED;tone(160,0.3,'sawtooth',0.06)}
+   else if(c.id==='pyr'){fbText='丙酮酸正是丙氨酸失去氨基后的样子。让它接氨基，只会把丙氨酸原样还回来，等于没换。';fbCol=RED;tone(160,0.3,'sawtooth',0.06)}
+   else if(!acc.go){fbText='对：α-酮戊二酸的 α 位有羰基（C=O），氨基可以插进去。看好，接下来是对调。';fbCol=GRN;acc.go=st+1.8;tone(660,0.2,'triangle',0.08)}}}},
+ draw(){if(acc.go&&st>acc.go){go('swap');return}const a=sa(M);drawBase(M);item('NH2',a.x,a.y,a.sx,a.sy,M.k);drawName(M,false,520);
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BONE2;ctx.font='400 30px '+SERIF;ctx.fillText('车间里的三样东西',1270,150);ctx.restore();
+  acc.cards.forEach(c=>{const hv=Math.abs(mx-c.cx)<190&&my>170&&my<620;ctx.save();ctx.fillStyle=hv?'rgba(60,130,140,0.35)':'rgba(20,50,54,0.5)';ctx.fillRect(c.cx-190,170,380,450);ctx.strokeStyle=hv?CY:'rgba(95,208,255,0.35)';ctx.lineWidth=2;ctx.strokeRect(c.cx-190,170,380,450);ctx.restore();
+   if(c.id==='glc'){glucose(c.cx,350,0.95);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BONE;ctx.font='700 36px '+SERIF;ctx.fillText('葡萄糖',c.cx,520);ctx.fillStyle=BONE2;ctx.font='400 26px '+SERIF;ctx.fillText('Glc',c.cx,560);ctx.restore()}
+   else{const m=c.id==='pyr'?acc.pyr:acc.akg;drawBase(m);const s=sa(m);item('O',s.x,s.y,s.sx,s.sy,m.k);drawName(m,false,520)}})}},
+swap:{enter(){const A=mol('C3','NH2',500,380,1),B=mol('C5','O',1400,380,1);SW={A:A,B:B,sp:0,dir:0,hide:false,drag:null,started:false};banT=-1;P={title:'任务一：氨基换手',text:'α-酮戊二酸靠近了丙氨酸……看氨基去哪。'}},
+ draw(dt){const prev=SW.sp;if(st>1.2&&!SW.started){SW.started=true;SW.dir=1;tone(300,1.4,'sine',0.06,700)}swUpdate(dt);
+  if(prev<0.5&&SW.sp>=0.5){flash=0.25;tone(880,0.3,'triangle',0.08)}
+  if(SW.dir===1&&SW.sp>=1){SW.dir=0;banT=0;P.text='游离氨读数还是 0。按下「倒带」，看看能不能换回去。';addBtn('⏪ 倒带',790,470,200,64,()=>{btns=[];banT=-1;SW.dir=-1;P.text='倒带中……'})}
+  if(SW.dir===-1&&SW.sp<=0){SW.dir=0;ask('倒带之后，丙氨酸又回来了。这说明转氨基反应是……',[{t:'可逆的',ok:1,fb:'对。氨基能从丙氨酸转给 α-酮戊二酸，也能转回来，转氨基反应是可逆的。'},{t:'不可逆的',fb:'你刚刚亲眼看到丙氨酸回来了，再想想。'},{t:'只会发生一次',fb:'倒带证明它能反向进行。'}],null,()=>go('transfer'))}
+  drawSW();
+  if(SW.sp>0.2&&SW.sp<0.85&&SW.dir!==0){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=GOLD;ctx.font='600 40px '+SERIF;ctx.fillText('氨基 ⇄ 酮基　当场对调',900,230);ctx.restore()}
+  if(banT>=0){banT+=dt;const L=[['车间氨基总数：1 → 1',GOLD],['游离氨 NH₃：0 → 0',GRN],['氨基没有消失，只是换了载体。',BONE]];ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 34px '+SERIF;L.forEach((l,i)=>{ctx.globalAlpha=sm(0.2+i*1.0,0.6+i*1.0,banT);ctx.fillStyle=l[1];ctx.fillText(l[0],900,270+i*50)});ctx.restore()}}},
+transfer:{enter(){const A=mol('C4','NH2',500,380,1),B=mol('C5','O',1400,380,1);SW={A:A,B:B,sp:0,dir:0,hide:true,drag:null};tr={ph:0};freeT=0;P={title:'挑战（不给提示）',text:'丙氨酸换成了天冬氨酸。亲手把氨基交给 α-酮戊二酸，再预测产物的名字。'}},
+ down(){if(tr.ph===0){const a=sa(SW.A);if(Math.hypot(mx-a.sx,my-a.sy)<90)drag={x:mx,y:my}}},
+ up(){if(tr.ph===0&&drag){const b=sa(SW.B);if(Math.hypot(drag.x-b.sx,drag.y-b.sy)<130&&true){tr.ph=1;SW.dir=1;fbText='';tone(300,1.4,'sine',0.06,700)}else{fbText='氨基要接到哪里？再想想。';fbCol=RED;tone(160,0.3,'sawtooth',0.05)}}},
+ draw(dt){swUpdate(dt);SW.drag=(tr.ph===0&&drag)?drag:null;const prev=SW.sp;if(SW.dir===1&&SW.sp>=0.5&&prev<0.5)flash=0.25;
+  if(tr.ph===1&&SW.sp>=1){SW.dir=0;tr.ph=2;ask('预测：这次的两个产物分别是什么？',[{t:'草酰乙酸 + 谷氨酸',ok:1,fb:'对。天冬氨酸脱掉氨基变成草酰乙酸，α-酮戊二酸得到氨基变成谷氨酸。规律：氨基酸和 α-酮酸互换氨基。'},{t:'丙酮酸 + 谷氨酸',fb:'丙酮酸是丙氨酸的产物。天冬氨酸脱掉氨基后，骨架是四碳的。'},{t:'草酰乙酸 + 游离氨',fb:'转氨基不产生游离氨，氨基是转给 α-酮戊二酸的。'}],()=>{SW.hide=false},()=>go('plp'))}
+  drawSW()}},
+plp:{enter(){pl={s:0,t:0};addBtn('下一步 ▶',1560,950,280,56,()=>{if(pl.t<1.7)return;if(pl.s>=4){btns=[];ask('PLP 在转氨基反应里的角色是什么？',[{t:'暂时抱着氨基（变 PMP），再交出去，自己还原',ok:1,fb:'对。PLP 是转氨酶的辅酶（维生素 B6 的活性形式），在 PLP ⇄ PMP 之间来回，自己不被消耗。'},{t:'给反应提供能量的 ATP',fb:'转氨基不耗 ATP，PLP 只负责传递氨基。'},{t:'接走氨基后永远带走',fb:'PMP 之后会把氨基交给 α-酮酸，自己变回 PLP。'}],null,()=>go('card'));return}pl.s++;pl.t=0;setPl()});setPl()},
+ draw(dt){pl.t+=dt;drawPl()}},
+card:{enter(){addBtn('继续：守关题 ▶',1420,880,380,64,()=>go('final'))},
+ draw(){const a0=ease(st/0.6);ctx.save();ctx.globalAlpha=a0;ctx.fillStyle='rgba(8,20,22,0.96)';ctx.fillRect(200,120,1520,840);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(200,120,1520,840);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='700 50px '+SERIF;ctx.fillText('知识卡 · 转氨基作用',250,185);ctx.restore();
+  const C=[['谁换？',['氨基酸 ⇄ α-酮酸','氨基和酮基对调','氨基总数不变'],CY],['谁搬？',['辅酶 PLP','（维生素 B6）','PLP ⇄ PMP','抱着氨基 → 交出去'],GOLD],['给谁？',['最主要的氨基受体','α-酮戊二酸','→ 生成谷氨酸'],GRN],['结果？',['反应可逆','不产生游离氨 NH₃','只换载体，不脱氨'],RUST]];
+  C.forEach((c,i)=>{const a=ease((st-0.3-i*0.3)/0.5);if(a<=0)return;const x=240+i*370,y=250;ctx.save();ctx.globalAlpha=a;ctx.translate(0,(1-a)*30);ctx.fillStyle='rgba(20,50,54,0.7)';ctx.fillRect(x,y,340,320);ctx.fillStyle=c[2];ctx.fillRect(x,y,340,8);ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='700 42px '+SERIF;ctx.fillText(c[0],x+24,y+54);ctx.fillStyle=BONE;ctx.font='400 30px '+SERIF;c[1].forEach((l,k)=>ctx.fillText(l,x+24,y+120+k*46));ctx.restore()});
+  const b=ease((st-1.8)/0.6);ctx.save();ctx.globalAlpha=b;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=BONE;ctx.font='400 34px '+SERIF;ctx.fillText('ALT：丙氨酸 + α-KG ⇌ 丙酮酸 + 谷氨酸',250,630);ctx.fillText('AST：天冬氨酸 + α-KG ⇌ 草酰乙酸 + 谷氨酸',250,686);ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText('临床：肝细胞受损时血中 ALT 升高（306 加分点）',250,742);ctx.fillStyle=RUST;ctx.font='700 40px '+SERIF;ctx.fillText('口诀：氨基换手，B6 搬运，α-KG 接收，可逆不产氨。',250,812);ctx.restore()}},
+final:{enter(){ask('守关题：转氨基之后，游离氨读数会怎样？',[{t:'仍然是 0——氨基只是换了载体',ok:1,fb:'正确。转氨基是交换，不是脱落，所以不产生游离氨。'},{t:'升高——氨基被脱了下来',fb:'那是刚才直接拆的结果（还记得警报吗）。转氨基不脱落。'},{t:'先升高，再降低',fb:'全程游离氨读数都是 0，没有变化。'}],null,()=>go('end'))},
+ draw(){const A=mol('C3','NH2',500,360,0.8),B=mol('C5','O',1400,360,0.8);A.a=0.5;B.a=0.5;drawBase(A);drawBase(B);drawName(A,false,500);drawName(B,false,500)}},
+end:{enter(){addBtn('再玩一次',1480,880,300,64,()=>{free=0;freeT=0;go('open')})},
+ draw(){const a=ease(st/0.8);ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(8,20,22,0.95)';ctx.fillRect(300,150,1320,760);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(300,150,1320,760);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='700 56px '+SERIF;ctx.fillText('第 1 章 · 完成',350,225);
+  ctx.fillStyle=BONE;ctx.font='400 36px '+SERIF;['你亲手看到了：','① 氨基不能直接拆，游离氨有毒；','② 转氨基 = 氨基和酮基对调，氨基总数不变；','③ 搬运工是 PLP（B6）：接氨基变 PMP，再交出去；','④ 反应可逆，游离氨读数始终为 0。'].forEach((s,i)=>ctx.fillText(s,350,320+i*66));
+  ctx.fillStyle=RUST;ctx.font='600 36px '+SERIF;ctx.fillText('氨基现在汇集在谷氨酸身上，但它还在车间里……',350,650);ctx.fillStyle=BONE2;ctx.font='400 32px '+SERIF;ctx.fillText('下一章：谁在搬运氨基？',350,720);ctx.restore()}}
+};
+function header(){ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='600 32px '+SERIF;ctx.fillText('第 1 章 · 氨基换手',60,52);ctx.fillStyle=BONE2;ctx.font='400 24px '+SERIF;ctx.fillText('生化世界 · 氨基酸代谢研究所 · 肝细胞车间',60,90);ctx.restore()}
+function meter(){ctx.save();ctx.fillStyle='rgba(6,16,18,0.8)';ctx.fillRect(1460,24,400,110);ctx.strokeStyle=free>1?RED:TEAL;ctx.lineWidth=2;ctx.strokeRect(1460,24,400,110);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText('游离氨 NH₃ 读数',1486,56);ctx.fillStyle=free>1?RED:GRN;ctx.font='700 56px '+SERIF;ctx.fillText(free.toFixed(1),1486,102);ctx.font='400 26px '+SERIF;ctx.fillText(free>1?'⚠ 超标':'正常',1700,102);ctx.restore()}
+function panel(){ctx.save();ctx.fillStyle='rgba(6,14,16,0.9)';ctx.fillRect(80,690,1760,330);ctx.strokeStyle='rgba(95,208,255,0.45)';ctx.lineWidth=2;ctx.strokeRect(80,690,1760,330);ctx.textBaseline='middle';ctx.textAlign='left';
+ if(Q){ctx.fillStyle=GOLD;ctx.font='600 36px '+SERIF;wrap(Q.title,120,735,1680,44);Q.rects=[];Q.opts.forEach((o,i)=>{const x=110,y=790+i*70,w=1100,h=60;Q.rects.push([x,y,w,h]);const hv=!Q.ok&&mx>=x&&mx<=x+w&&my>=y&&my<=y+h;ctx.fillStyle=o.bad?'rgba(120,30,20,0.55)':(Q.ok&&o.ok)?'rgba(30,110,70,0.65)':hv?'rgba(60,130,140,0.5)':'rgba(30,60,66,0.55)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(150,200,200,0.4)';ctx.strokeRect(x,y,w,h);ctx.fillStyle=BONE;ctx.font='400 32px '+SERIF;ctx.fillText(String.fromCharCode(65+i)+'. '+o.t,x+20,y+31)});
+  ctx.fillStyle=Q.ok?GRN:RED;ctx.font='400 30px '+SERIF;wrap(Q.fb,1250,820,560,40)}
+ else if(P){ctx.fillStyle=GOLD;ctx.font='600 40px '+SERIF;ctx.fillText(P.title,120,745);ctx.fillStyle=BONE;ctx.font='400 34px '+SERIF;wrap(P.text,120,810,1680,48);ctx.fillStyle=fbCol;ctx.font='400 32px '+SERIF;wrap(fbText,120,910,1400,44)}
+ ctx.restore()}
+function drawBtns(){btns.forEach(b=>{const hv=mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h;ctx.save();ctx.fillStyle=hv?'#ff7a52':RUST;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#1a0a05';ctx.font='700 32px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.label,b.x+b.w/2,b.y+b.h/2);ctx.restore()})}
+function post(){const v=ctx.createRadialGradient(W/2,H/2,H*0.4,W/2,H/2,H*0.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.55)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);if(step==='open'&&st<1){ctx.fillStyle='rgba(0,0,0,'+(1-st)+')';ctx.fillRect(0,0,W,H)}if(flash>0){ctx.fillStyle='rgba(255,245,230,'+flash+')';ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.02)}}
+let last=performance.now();
+function frame(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;st+=dt;free+=(freeT-free)*Math.min(1,dt*3);const s=ST[step];g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+ if(step==='open')openBg(st);else labBg(st);
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=false;ctx.drawImage(lo,0,0,W,H);
+ s.draw(dt);if(step!=='open'){header();meter()}if(step!=='open'&&step!=='card'&&step!=='end')panel();drawBtns();post();requestAnimationFrame(frame)}
+function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*W/r.width;my=(e.clientY-r.top)*H/r.height}
+cv.addEventListener('pointermove',e=>{pos(e);if(drag){drag.x=mx;drag.y=my}const s=ST[step];if(s.move)s.move()});
+cv.addEventListener('pointerdown',e=>{pos(e);au();for(const b of btns){if(mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h){tone(520,0.12,'square',0.05);b.fn();return}}
+ if(Q&&!Q.ok&&Q.rects){for(let i=0;i<Q.rects.length;i++){const r=Q.rects[i];if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){pick(i);return}}}
+ const s=ST[step];if(s.down)s.down()});
+cv.addEventListener('pointerup',e=>{pos(e);const s=ST[step];if(s.up)s.up();drag=null});
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+const q=new URLSearchParams(location.search);
+Promise.resolve(document.fonts?document.fonts.ready:null).then(()=>{go(ST[q.get('step')]?q.get('step'):'open');if(q.get('freeze')!==null&&q.get('freeze')!==''){FZ=parseFloat(q.get('freeze'))||0}if(q.get('gate')){st=S2+8;od=LINES.length;odT=st;gT=st;}requestAnimationFrame(frame)});
+})();
+</script></body></html>
