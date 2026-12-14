@@ -128,8 +128,1020 @@ function drawPl(){const s=pl.s,t=pl.t,e=ease(t/1.6);
  ctx.font='700 46px '+SERIF;ctx.fillText(holding?'PMP':'PLP',PX,PY+110);ctx.fillStyle=BONE2;ctx.font='400 26px '+SERIF;ctx.fillText(holding?'磷酸吡哆胺 · 抱着氨基':'磷酸吡哆醛 · 空着手',PX,PY+150);ctx.restore();
  let np_=null;if(s===1)np_={x:lerp(saA.sx,H.x,e),y:lerp(saA.sy,H.y,e)-Math.sin(Math.PI*e)*70};else if(s===2)np_=H;else if(s===3&&e<1)np_={x:lerp(H.x,saK.sx,e),y:lerp(H.y,saK.sy,e)-Math.sin(Math.PI*e)*70};
  if(s===0)item('NH2',saA.x,saA.y,saA.sx,saA.sy,A.k);if((s===3&&e>=1)||s>=4)item('NH2',saK.x,saK.y,saK.sx,saK.sy,K.k);if(np_)item('NH2',np_.x,np_.y,np_.x,np_.y,0.7)}
+/* ===== 第 2 章：氨的去路 · 辅助函数 ===== */
+let CHAP=1,SD={s:0,t:0},UR={s:0,t:0},GD={ph:0,t:0,q:0};
+function T2(s,x,y,col,sz,wt,al,ga){ctx.save();ctx.globalAlpha=ga==null?1:ga;ctx.textAlign=al||'center';ctx.textBaseline='middle';ctx.fillStyle=col||BONE;ctx.font=(wt||400)+' '+(sz||30)+'px '+SERIF;ctx.fillText(s,x,y);ctx.restore()}
+function CP(s,x,y,w,h,col,sub,al){ctx.save();ctx.globalAlpha=al==null?1:al;ctx.fillStyle='rgba(20,50,54,0.85)';ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,14);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BONE;ctx.font='700 '+(sub?30:32)+'px '+SERIF;ctx.fillText(s,x,y-(sub?13:0));if(sub){ctx.fillStyle=BONE2;ctx.font='400 22px '+SERIF;ctx.fillText(sub,x,y+19)}ctx.restore()}
+function AR(x1,y1,x2,y2,col,al){ctx.save();ctx.globalAlpha=al==null?1:al;ctx.strokeStyle=col||BONE2;ctx.fillStyle=col||BONE2;ctx.lineWidth=5;ctx.lineCap='round';const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*14,y2-Math.sin(a)*14);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-Math.cos(a-0.45)*24,y2-Math.sin(a-0.45)*24);ctx.lineTo(x2-Math.cos(a+0.45)*24,y2-Math.sin(a+0.45)*24);ctx.closePath();ctx.fill();ctx.restore()}
+function BOX(x,y,w,h,col,label){ctx.save();ctx.fillStyle='rgba(30,80,90,0.18)';ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.beginPath();ctx.roundRect(x,y,w,h,24);ctx.fill();ctx.stroke();ctx.restore();T2(label,x+24,y+28,col,28,600,'left')}
+function ball(x1,y1,x2,y2,col,sp){const u=(st*sp)%1;ctx.save();ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(lerp(x1,x2,u),lerp(y1,y2,u),11,0,7);ctx.fill();ctx.restore()}
+function dMol(id,slot,cx,cy,k){const m=mol(id,slot,cx,cy,k),a=sa(m);drawBase(m);item(slot,a.x,a.y,a.sx,a.sy,k);drawName(m,false);return m}
+function slSet(steps,ll){const q=steps[SD.s];P={title:q.t,text:q.x};fbText='';if(btns[0])btns[0].label=SD.s>=steps.length-1?(ll||'下一步 ▶'):'下一步 ▶'}
+function SLD(steps,done,ll){return{enter(){SD={s:0,t:0};addBtn('下一步 ▶',1440,950,400,56,()=>{if(SD.t<0.6)return;if(SD.s>=steps.length-1){btns=[];done();return}SD.s++;SD.t=0;slSet(steps,ll)});slSet(steps,ll)},
+ draw(dt){SD.t+=dt;const q=steps[SD.s];if(q.d)q.d(ease(SD.t/1.2),SD.t,SD.s)}}}
+function lcA(e){CP('氨基酸',420,300,200,70,CY);AR(530,300,830,300,GOLD,e);T2('转氨酶 + PLP',680,262,GOLD,26,600,'center',e);CP('谷氨酸 Glu',960,300,240,70,GOLD,null,e);CP('α-酮酸',420,500,200,70,BONE2,null,e);AR(420,340,420,462,BONE2,e);CP('α-酮戊二酸',960,500,260,70,CY,null,e);AR(900,462,900,342,CY,e)}
+function tpBase(){BOX(100,170,440,440,CY,'脑 · 肌肉');BOX(580,170,260,440,RED,'血液');BOX(880,170,440,440,GRN,'肝 · 肾')}
+const URQ=[
+ ['第一步：氨进入肝细胞线粒体，和 CO₂、2 个 ATP 合成氨甲酰磷酸。催化它的是哪种酶？',[{t:'CPS-Ⅰ（线粒体），N-乙酰谷氨酸（AGA）激活',ok:1,fb:'对。CPS-Ⅰ 在线粒体，用游离氨做原料，需要 AGA 变构激活。'},{t:'CPS-Ⅱ（胞质）',fb:'CPS-Ⅱ 在胞质，用谷氨酰胺做氮源，参与嘧啶合成，不属于尿素循环。'},{t:'精氨酸酶',fb:'精氨酸酶是循环最后一步的酶。'}]],
+ ['第二步：氨甲酰磷酸要把氨甲酰基交给谁，生成瓜氨酸？（OTC，线粒体）',[{t:'鸟氨酸',ok:1,fb:'对。鸟氨酸 + 氨甲酰磷酸 → 瓜氨酸，由鸟氨酸转氨甲酰酶（OTC）催化。'},{t:'天冬氨酸',fb:'天冬氨酸是下一步，在胞质里才进场。'},{t:'精氨酸',fb:'精氨酸是后面的产物，不是原料。'}]],
+ ['第三步：瓜氨酸出线粒体进入胞质，和谁缩合成精氨酸代琥珀酸？（ATP 变成 AMP）',[{t:'天冬氨酸，提供尿素的第二个氮',ok:1,fb:'对。精氨酸代琥珀酸合成酶催化，ATP 水解成 AMP，相当于消耗 2 个高能磷酸键。'},{t:'游离 NH₃',fb:'游离氨在第一步已经用掉了，这里的氮来自天冬氨酸。'},{t:'谷氨酰胺',fb:'谷氨酰胺不直接参与这一步。'}]],
+ ['第四步：精氨酸代琥珀酸被裂解成精氨酸和延胡索酸。延胡索酸去哪里？',[{t:'进入三羧酸循环，回到草酰乙酸，再转氨变回天冬氨酸',ok:1,fb:'对。延胡索酸 → 苹果酸 → 草酰乙酸 →（转氨）天冬氨酸，尿素循环就这样和三羧酸循环、转氨基连在一起。'},{t:'变成尿素排出',fb:'尿素来自精氨酸的水解，不是延胡索酸。'},{t:'回线粒体变成鸟氨酸',fb:'鸟氨酸来自精氨酸的水解。'}]],
+ ['第五步：精氨酸被精氨酸酶水解，产物是？',[{t:'尿素 + 鸟氨酸，鸟氨酸回线粒体继续循环',ok:1,fb:'对。尿素排出，鸟氨酸返回线粒体，循环得以持续。'},{t:'尿素 + 瓜氨酸',fb:'瓜氨酸是第二步的产物。'},{t:'NH₃ + 精氨酸代琥珀酸',fb:'方向反了，这里也没有游离氨放出。'}]]
+];
+function askUrea(){const q=URQ[UR.s];ask(q[0],q[1],()=>{UR.s++;UR.t=0;if(UR.s>=5)freeT=0.2},()=>{btns=[];if(UR.s<5)askUrea();else urFin()})}
+function urFin(){ask('一分子尿素里的两个氮，分别来自哪里？',[{t:'一个来自游离 NH₃，一个来自天冬氨酸',ok:1,fb:'对。碳来自 CO₂，第一个氮来自 NH₃，第二个氮来自天冬氨酸。'},{t:'两个都来自游离 NH₃',fb:'第二个氮来自天冬氨酸。'},{t:'一个来自谷氨酰胺，一个来自丙氨酸',fb:'谷氨酰胺和丙氨酸只是运氨的载体，进肝后会放出 NH₃ 或经转氨交给天冬氨酸。'}],null,()=>{btns=[];ask('合成 1 分子尿素，一共消耗几个高能磷酸键？',[{t:'4 个',ok:1,fb:'对。CPS-Ⅰ 耗 2 个 ATP（2 个键），精氨酸代琥珀酸合成酶 ATP → AMP 耗 2 个键，合计 4 个。'},{t:'2 个',fb:'只算了一步。'},{t:'3 个',fb:'ATP 是 3 个，但其中一个变成了 AMP，要按 4 个高能磷酸键算。'}],null,()=>go('hyper'))})}
+function drawUrea(){const s=UR.s,fa=k=>s>k?1:(s===k?ease(UR.t/0.8):0);
+ BOX(400,175,500,455,TEAL,'线粒体');BOX(930,175,640,455,CY,'胞质');
+ T2('NH₃ + CO₂ + 2ATP',650,236,RED,26,600);
+ CP('鸟氨酸 Orn',520,520,200,64,GOLD);
+ let a=fa(1);if(a>0){AR(650,252,650,274,RED,a);CP('氨甲酰磷酸',650,310,230,70,RED,null,a);T2('① CPS-Ⅰ',850,310,GOLD,26,600,'center',a)}
+ a=fa(2);if(a>0){AR(675,345,745,486,BONE2,a);AR(622,520,698,520,BONE2,a);CP('瓜氨酸 Cit',790,520,180,64,GRN,null,a);T2('② OTC',790,415,GOLD,26,600,'center',a)}
+ a=fa(3);if(a>0){AR(885,500,972,368,BONE2,a);CP('天冬氨酸 Asp',1100,250,220,56,CY,null,a);AR(1100,278,1100,308,CY,a);CP('精氨酸代琥珀酸',1100,345,300,70,GOLD,null,a);T2('③ ASS',945,470,GOLD,26,600,'center',a)}
+ a=fa(4);if(a>0){AR(1100,382,1100,440,BONE2,a);CP('延胡索酸',1100,470,200,56,CY,'→ TCA',a);AR(1250,375,1345,488,BONE2,a);CP('精氨酸 Arg',1420,520,200,64,GOLD,null,a);T2('④ 裂解酶',1205,415,GOLD,24,600,'center',a)}
+ a=fa(5);if(a>0){AR(1440,486,1440,368,BONE2,a);CP('尿素',1440,330,170,64,GRN,null,a);T2('⑤ 精氨酸酶',1440,262,GOLD,26,600,'center',a);
+  ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=BONE2;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(1420,554);ctx.lineTo(1420,600);ctx.lineTo(520,600);ctx.stroke();ctx.restore();AR(520,600,520,556,BONE2,a);T2('鸟氨酸返回线粒体',980,622,BONE2,24,400,'center',a)}}
+
+/* ===== 闯关刷分模式 ===== */
+const QB={
+gly:[
+ ['糖酵解在细胞的哪个部位进行？','胞质',['线粒体基质','线粒体内膜','细胞核'],'糖酵解的 10 步反应全部在胞质中进行。'],
+ ['1 分子葡萄糖经糖酵解，生成几分子丙酮酸？','2 分子',['1 分子','3 分子','6 分子'],'六碳的葡萄糖裂成两个三碳单位，最后得到 2 分子丙酮酸。'],
+ ['糖酵解第一步，葡萄糖被磷酸化成什么？','葡萄糖-6-磷酸',['果糖-6-磷酸','葡萄糖-1-磷酸','果糖-1,6-二磷酸'],'己糖激酶把 ATP 的磷酸转给葡萄糖第 6 位碳，生成 G-6-P。'],
+ ['催化“葡萄糖 → 葡萄糖-6-磷酸”的酶是？','己糖激酶（肝内为葡萄糖激酶）',['磷酸果糖激酶-1','丙酮酸激酶','醛缩酶'],'己糖激酶催化第一步，消耗 1 个 ATP，反应不可逆。'],
+ ['糖酵解最重要的限速酶是？','磷酸果糖激酶-1（PFK-1）',['醛缩酶','烯醇化酶','磷酸甘油酸激酶'],'PFK-1 催化 F-6-P → F-1,6-BP，是糖酵解最主要的调节点。'],
+ ['糖酵解的三个关键酶是？','己糖激酶、PFK-1、丙酮酸激酶',['醛缩酶、烯醇化酶、PFK-1','己糖激酶、醛缩酶、磷酸甘油酸激酶','丙酮酸脱氢酶、PFK-1、丙酮酸激酶'],'这三步不可逆，是调节点。口诀：己 · 果 · 丙。'],
+ ['1 分子葡萄糖经糖酵解，净生成几分子 ATP？','2 个',['4 个','1 个','32 个'],'前面消耗 2 个 ATP，后面生成 4 个，净得 2 个。'],
+ ['糖酵解中生成 ATP 的方式是？','底物水平磷酸化',['氧化磷酸化','光合磷酸化','不生成 ATP'],'磷酸甘油酸激酶、丙酮酸激酶两步，都是底物直接把高能磷酸交给 ADP。'],
+ ['糖酵解中产生 NADH 的一步，由哪个酶催化？','3-磷酸甘油醛脱氢酶',['丙酮酸激酶','醛缩酶','己糖激酶'],'这是糖酵解中唯一的氧化反应，生成 1,3-二磷酸甘油酸和 NADH。'],
+ ['醛缩酶把果糖-1,6-二磷酸裂解成哪两个三碳分子？','3-磷酸甘油醛 + 磷酸二羟丙酮',['2 分子丙酮酸','2 分子乳酸','甘油 + 丙酮酸'],'两者可以互变，磷酸二羟丙酮转成 3-磷酸甘油醛继续往下走。'],
+ ['人体缺氧时，丙酮酸被还原成什么？','乳酸',['乙酰CoA','乙醇','草酰乙酸'],'乳酸脱氢酶把丙酮酸还原成乳酸。生成乙醇是酵母的做法。'],
+ ['无氧时丙酮酸变成乳酸，主要意义是？','把 NADH 变回 NAD⁺，糖酵解才能继续',['多产生 ATP','合成葡萄糖','清除体内的氨'],'没有 NAD⁺，3-磷酸甘油醛脱氢酶就停了，生成乳酸正是为了再生 NAD⁺。'],
+ ['成熟红细胞没有线粒体，主要靠什么供能？','糖酵解',['三羧酸循环','氧化磷酸化','脂肪酸 β-氧化'],'没有线粒体就不能有氧氧化，只能靠糖酵解。'],
+ ['丙酮酸激酶催化的反应是？','磷酸烯醇式丙酮酸 → 丙酮酸，生成 ATP',['丙酮酸 → 乳酸','葡萄糖 → 葡萄糖-6-磷酸','丙酮酸 → 乙酰CoA'],'这是糖酵解最后一步，不可逆，生成 ATP。'],
+ ['有氧时，丙酮酸进入线粒体后变成什么？','乙酰CoA',['乳酸','葡萄糖','磷酸烯醇式丙酮酸'],'丙酮酸脱氢酶复合体催化氧化脱羧，生成乙酰CoA，再进三羧酸循环。'],
+ ['糖酵解需要氧气吗？','不需要，有氧无氧都能进行',['必须有氧才能进行','只能在无氧时进行','需要大量氧'],'糖酵解本身不耗氧。有氧时丙酮酸进线粒体，无氧时变成乳酸。'],
+ ['PFK-1 最强的变构激活剂是？','果糖-2,6-二磷酸',['ATP','柠檬酸','乳酸'],'ATP 和柠檬酸是 PFK-1 的抑制剂，果糖-2,6-二磷酸是最强激活剂。']
+],
+tca:[
+ ['三羧酸循环在细胞的哪里进行？','线粒体',['胞质','内质网','细胞核'],'循环的酶在线粒体基质，琥珀酸脱氢酶在线粒体内膜上。'],
+ ['三羧酸循环又叫什么？','柠檬酸循环（Krebs 循环）',['尿素循环','乳酸循环','丙氨酸-葡萄糖循环'],'第一个产物是柠檬酸，所以叫柠檬酸循环。'],
+ ['循环第一步：乙酰CoA 和谁缩合？','草酰乙酸',['丙酮酸','α-酮戊二酸','苹果酸'],'乙酰CoA（2C）+ 草酰乙酸（4C）→ 柠檬酸（6C）。'],
+ ['乙酰CoA 与草酰乙酸缩合，生成什么？','柠檬酸',['异柠檬酸','琥珀酸','延胡索酸'],'由柠檬酸合酶催化，是循环的第一个关键酶。'],
+ ['一轮三羧酸循环产生几分子 NADH？','3 分子',['1 分子','2 分子','4 分子'],'异柠檬酸脱氢酶、α-酮戊二酸脱氢酶复合体、苹果酸脱氢酶各产生 1 个 NADH。'],
+ ['一轮三羧酸循环产生几分子 FADH₂？','1 分子',['2 分子','3 分子','0 分子'],'只有琥珀酸 → 延胡索酸这一步产生 FADH₂。'],
+ ['一轮三羧酸循环放出几分子 CO₂？','2 分子',['1 分子','3 分子','4 分子'],'两次脱羧：异柠檬酸 → α-酮戊二酸，α-酮戊二酸 → 琥珀酰CoA。'],
+ ['一轮循环中，底物水平磷酸化生成几个 GTP（ATP）？','1 个',['2 个','3 个','0 个'],'琥珀酰CoA → 琥珀酸时生成 1 个 GTP（或 ATP）。'],
+ ['1 分子乙酰CoA 经三羧酸循环彻底氧化，约生成多少 ATP？','10 个',['2 个','32 个','38 个'],'3 NADH × 2.5 + 1 FADH₂ × 1.5 + 1 GTP = 10。'],
+ ['三羧酸循环的三个关键酶是？','柠檬酸合酶、异柠檬酸脱氢酶、α-酮戊二酸脱氢酶复合体',['琥珀酸脱氢酶、延胡索酸酶、苹果酸脱氢酶','己糖激酶、PFK-1、丙酮酸激酶','顺乌头酸酶、柠檬酸合酶、苹果酸脱氢酶'],'这三步不可逆，所以整个循环只能单向进行。'],
+ ['产生 FADH₂ 的那一步，由哪个酶催化？','琥珀酸脱氢酶',['苹果酸脱氢酶','异柠檬酸脱氢酶','柠檬酸合酶'],'琥珀酸 → 延胡索酸，辅基是 FAD。它是唯一结合在线粒体内膜上的循环酶。'],
+ ['琥珀酸脱氢酶的经典竞争性抑制剂是？','丙二酸',['柠檬酸','草酰乙酸','ATP'],'丙二酸结构和琥珀酸很像，会抢占活性中心。'],
+ ['α-酮戊二酸氧化脱羧后，生成什么？','琥珀酰CoA',['琥珀酸','延胡索酸','异柠檬酸'],'α-酮戊二酸脱氢酶复合体催化，放出 CO₂，生成 NADH 和琥珀酰CoA。'],
+ ['柠檬酸 → 异柠檬酸 → ？ → 琥珀酰CoA','α-酮戊二酸',['草酰乙酸','苹果酸','延胡索酸'],'异柠檬酸脱氢酶催化氧化脱羧，生成 α-酮戊二酸（5C）。'],
+ ['延胡索酸加水，生成什么？','苹果酸',['草酰乙酸','琥珀酸','柠檬酸'],'延胡索酸酶催化加水生成苹果酸。'],
+ ['循环最后一步：苹果酸脱氢，生成什么？','草酰乙酸',['柠檬酸','琥珀酸','乙酰CoA'],'草酰乙酸再生，可以接下一个乙酰CoA，循环继续。'],
+ ['三羧酸循环在物质代谢中的地位是？','糖、脂、蛋白质的共同最终通路和联系枢纽',['合成蛋白质的场所','储存能量的仓库','解毒的主要途径'],'三大营养物质都汇成乙酰CoA 进入循环，中间产物又连着各条合成途径。'],
+ ['三羧酸循环能在完全无氧时持续运行吗？','不能，NADH、FADH₂ 要靠呼吸链和氧重新氧化',['能，和氧无关','只能在无氧时运行','能，而且更快'],'循环本身不直接用氧，但没有氧，NAD⁺ 和 FAD 无法再生，循环就停了。']
+],
+urea:[
+ ['尿素主要在哪个器官合成？','肝',['肾','脑','肌肉'],'尿素在肝合成，随血液到肾，随尿排出。'],
+ ['尿素循环在肝细胞的哪两个部位进行？','线粒体 + 胞质',['只在胞质','只在线粒体','细胞核 + 胞质'],'前两步在线粒体，后三步在胞质。'],
+ ['尿素循环第一步生成什么？','氨甲酰磷酸',['瓜氨酸','精氨酸','鸟氨酸'],'NH₃ + CO₂ + 2ATP → 氨甲酰磷酸，在线粒体中进行。'],
+ ['合成氨甲酰磷酸（尿素循环第一步）的酶是？','氨甲酰磷酸合成酶Ⅰ（CPS-Ⅰ）',['CPS-Ⅱ','精氨酸酶','精氨酸代琥珀酸裂解酶'],'CPS-Ⅰ 在线粒体，用游离氨；CPS-Ⅱ 在胞质，参与嘧啶合成。'],
+ ['CPS-Ⅰ 的变构激活剂是？','N-乙酰谷氨酸（AGA）',['ATP','尿素','柠檬酸'],'没有 AGA，CPS-Ⅰ 几乎没有活性。'],
+ ['鸟氨酸 + 氨甲酰磷酸 → ？','瓜氨酸',['精氨酸','尿素','天冬氨酸'],'鸟氨酸氨甲酰转移酶（OTC）催化，在线粒体内进行。'],
+ ['哪个物质在线粒体中生成后，运到胞质继续反应？','瓜氨酸',['精氨酸','尿素','精氨酸代琥珀酸'],'瓜氨酸出线粒体，在胞质与天冬氨酸缩合。'],
+ ['瓜氨酸和谁缩合，生成精氨酸代琥珀酸？','天冬氨酸',['谷氨酸','丙氨酸','游离 NH₃'],'天冬氨酸提供尿素的第二个氮，ATP 变成 AMP。'],
+ ['精氨酸代琥珀酸裂解后，除精氨酸外还生成？','延胡索酸',['草酰乙酸','琥珀酸','苹果酸'],'延胡索酸可以进三羧酸循环，再经草酰乙酸转氨变回天冬氨酸。'],
+ ['精氨酸被精氨酸酶水解，产物是？','尿素 + 鸟氨酸',['尿素 + 瓜氨酸','NH₃ + 鸟氨酸','延胡索酸 + 尿素'],'尿素排出，鸟氨酸回线粒体继续循环。'],
+ ['尿素分子中的两个氮，分别来自？','游离 NH₃ 和天冬氨酸',['两个都来自 NH₃','谷氨酰胺和丙氨酸','两个都来自天冬氨酸'],'第一个氮来自 NH₃（经氨甲酰磷酸），第二个来自天冬氨酸。'],
+ ['尿素分子中的碳来自？','CO₂',['葡萄糖','乙酰CoA','天冬氨酸'],'CO₂（HCO₃⁻）在第一步进入氨甲酰磷酸。'],
+ ['合成 1 分子尿素，消耗几个高能磷酸键？','4 个',['2 个','3 个','1 个'],'CPS-Ⅰ 用 2 个 ATP（2 个键），精氨酸代琥珀酸合成时 ATP → AMP（2 个键），共 4 个。'],
+ ['合成 1 分子尿素，消耗几分子 ATP？','3 分子',['4 分子','2 分子','1 分子'],'3 个 ATP，但其中 1 个变成 AMP，所以是 4 个高能磷酸键。'],
+ ['尿素循环中反复使用、像“载体”一样的物质是？','鸟氨酸',['尿素','氨甲酰磷酸','延胡索酸'],'鸟氨酸进、鸟氨酸出，所以又叫鸟氨酸循环。'],
+ ['尿素循环通过哪个物质和三羧酸循环相连？','延胡索酸',['乙酰CoA','柠檬酸','丙酮酸'],'延胡索酸 → 苹果酸 → 草酰乙酸 → 天冬氨酸，两个循环连成“双循环”。'],
+ ['尿素循环障碍，最直接的后果是？','血氨升高',['血糖降低','血脂升高','贫血'],'氨不能变成尿素，在血中堆积，严重时引起肝性脑病。'],
+ ['体内氨最主要的去路是？','在肝合成尿素',['从肺直接呼出','在脑合成谷氨酸','储存在脂肪组织'],'约 80–90% 的氨在肝合成尿素后排出。']
+],
+aa:[
+ ['转氨酶的辅酶是？','磷酸吡哆醛（PLP，含维生素 B6）',['NAD⁺','FAD','生物素'],'PLP 接氨基变成 PMP，再把氨基交出去，变回 PLP。'],
+ ['转氨基反应会产生游离氨吗？','不会，氨基只是换了载体',['会，放出 NH₃','先产生，再消耗','只在肝中产生'],'转氨基是氨基和酮基对调，氨基总数不变。'],
+ ['转氨基反应是可逆的吗？','可逆',['不可逆','只在肝中可逆','只在饥饿时可逆'],'转氨基反应可逆，既能分解氨基酸，也能合成非必需氨基酸。'],
+ ['体内最主要的氨基受体是？','α-酮戊二酸',['丙酮酸','乙酰CoA','乳酸'],'α-酮戊二酸接受氨基生成谷氨酸，氨基汇集到谷氨酸身上。'],
+ ['α-酮戊二酸接受氨基后，变成什么？','谷氨酸',['天冬氨酸','丙氨酸','谷氨酰胺'],'α-酮戊二酸 + 氨基 → 谷氨酸。'],
+ ['ALT 催化：丙氨酸 + α-酮戊二酸 ⇌ ？','丙酮酸 + 谷氨酸',['草酰乙酸 + 谷氨酸','乳酸 + 谷氨酸','丙酮酸 + 天冬氨酸'],'ALT = 丙氨酸氨基转移酶。'],
+ ['AST 催化：天冬氨酸 + α-酮戊二酸 ⇌ ？','草酰乙酸 + 谷氨酸',['丙酮酸 + 谷氨酸','延胡索酸 + 谷氨酸','草酰乙酸 + 丙氨酸'],'AST = 天冬氨酸氨基转移酶。'],
+ ['肝细胞受损时，血清中哪个酶明显升高？','ALT（丙氨酸氨基转移酶）',['淀粉酶','脂肪酶','肌酸激酶'],'ALT 在肝细胞中含量最高，细胞破坏后释放入血。'],
+ ['肝、肾中最主要的脱氨方式是？','联合脱氨（转氨基 + GDH 氧化脱氨）',['直接水解脱氨','还原脱氨','氧化脱羧'],'先转氨到 α-酮戊二酸生成谷氨酸，再由 GDH 放出 NH₃。'],
+ ['谷氨酸脱氢酶（GDH）的辅酶是？','NAD⁺ 或 NADP⁺',['PLP','FAD','CoA'],'GDH 催化谷氨酸氧化脱氨，脱下的氢交给 NAD(P)⁺。'],
+ ['骨骼肌、心肌中主要靠什么脱氨？','嘌呤核苷酸循环',['谷氨酸脱氢酶','尿素循环','糖酵解'],'肌肉中 GDH 活性低，靠 AMP 脱氨酶放出 NH₃。'],
+ ['脑中产生的氨，主要以什么形式运出？','谷氨酰胺',['游离 NH₃','尿素','尿酸'],'谷氨酸 + NH₃ + ATP → 谷氨酰胺，无毒，经血液运到肝、肾。'],
+ ['肌肉中的氨基，通过什么循环运到肝？','丙氨酸-葡萄糖循环',['乳酸循环（Cori 循环）','三羧酸循环','尿素循环'],'肌肉生成丙氨酸运到肝，肝把丙酮酸异生成葡萄糖送回肌肉。'],
+ ['肝性脑病患者灌肠，应选用？','弱酸性溶液',['碱性肥皂水','浓盐水','清水即可'],'酸性环境让 NH₃ 变成 NH₄⁺，不易吸收。碱性肥皂水禁用。'],
+ ['高血氨时，脑中被大量消耗、导致 ATP 下降的物质是？','α-酮戊二酸',['葡萄糖','乳酸','尿素'],'氨与 α-酮戊二酸结合生成谷氨酸，三羧酸循环缺原料，ATP 生成减少。'],
+ ['氨在血液中运输的主要无毒形式是？','谷氨酰胺和丙氨酸',['游离氨','尿素和尿酸','肌酸'],'游离氨有毒，血液中主要靠谷氨酰胺和丙氨酸运氨。']
+]};
+const LV=[{k:'gly',n:'糖酵解',s:'葡萄糖 → 丙酮酸',c:GOLD,m:10},{k:'tca',n:'三羧酸循环',s:'乙酰CoA 的终点站',c:CY,m:10},{k:'urea',n:'尿素循环',s:'氨 → 尿素',c:GRN,m:10},{k:'aa',n:'转氨 · 脱氨',s:'第 1–2 章复习',c:RUST,m:10},{k:'mix',n:'大乱斗',s:'四个题库混抽',c:RED,m:10}];
+const ATL=15;
+let AL=0,AQ=null,LVR=[];
+function arcLoad(k){let r=null;try{r=JSON.parse(localStorage.getItem('bcRec_'+k))}catch(e){}return r&&typeof r==='object'?r:{b:0,a:0,n:0}}
+function arcSave(k,o){try{localStorage.setItem('bcRec_'+k,JSON.stringify(o))}catch(e){}}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function arcBuild(i){AL=i;const L=LV[i],pool=L.k==='mix'?[].concat(QB.gly,QB.tca,QB.urea,QB.aa):QB[L.k];
+ const qs=shuf(pool).slice(0,L.m).map(q=>({q:q[0],o:shuf([{t:q[1],ok:1}].concat(q[2].map(t=>({t:t})))),x:q[3],a:-2,r:-1}));
+ AQ={qs:qs,i:0,sc:0,cb:0,mcb:0,ok:0,tm:0,qt:0,ph:0,ft:0,gain:null,rects:[],best:arcLoad(L.k).b||0,nr:false,prev:0,bonus:0,acc:0}}
+function arcStart(i){arcBuild(i);CHAP=PXR?10+PXR:3;free=0;freeT=0;go('arcq')}
+function arcBtns(){btns=[];addBtn(PXR?'◀ 本章':'◀ 选关',80,1005,200,54,()=>go(PXR?'pxhub':'arc'))}
+function arcAns(i){const A=AQ;if(!A||A.ph)return;const q=A.qs[A.i];q.a=i;A.ft=0;const ok=i>=0&&!!q.o[i].ok;q.r=ok?1:0;
+ if(ok){A.ok++;A.cb++;A.lost=false;A.mcb=Math.max(A.mcb,A.cb);A.gain={t:100};A.sc+=100;A.ph=1;if(A.cb===3||A.cb===5||A.cb===10){A.lt=A.tm;[523,784,1047].slice(0,A.cb===10?3:2).forEach((f,k)=>setTimeout(()=>tone(f,0.18,'triangle',0.07),150+k*120))}tone(660,0.12,'triangle',0.08);tone(880+Math.min(A.cb,8)*60,0.25,'triangle',0.06)}
+ else{A.lost=A.cb>=3;A.cb=0;A.gain=null;A.ph=2;tone(160,0.35,'sawtooth',0.06);addBtn(A.i>=A.qs.length-1?'看成绩 ▶':'下一题 ▶',1520,990,320,64,arcNext)}}
+function arcNext(){const A=AQ;if(!A)return;A.i++;A.qt=0;A.ph=0;A.ft=0;A.gain=null;if(A.i>=A.qs.length){arcFinish();return}arcBtns()}
+function arcFinish(){const A=AQ,L=LV[AL],n=A.qs.length,C=A.ok,T=Math.round(A.tm);A.acc=C/n;A.T=T;A.base=100*C;A.spd=C>=n-1?Math.floor(5940/(60+T)):0;A.sc=A.base+A.spd;
+ const r=arcLoad(L.k);A.prev=r.b||0;A.nr=A.sc>A.prev;A.pbt=r.bt||0;r.n=(r.n||0)+1;if(A.nr)r.b=A.sc;if(A.acc>(r.a||0))r.a=A.acc;if(C>(r.bc||0))r.bc=C;if(C===n&&(!r.bt||T<r.bt))r.bt=T;arcSave(L.k,r);
+ const k=n-1-C;A.tip=k>0?(k===1?'再多答对一题就能拿速度分。':'再答对 '+k+' 题就能拿速度分。'):C<n?'速度分已点亮，去练漏掉的那题。':!A.pbt?'首次全对，留下你的第一条纪录。':T<A.pbt?'同样全对，快了 '+(A.pbt-T)+' 秒，多得 '+(A.spd-Math.floor(5940/(60+A.pbt)))+' 分。':T===A.pbt?'同样全对，追平了最快的一局。':'同样全对，比最快的一局慢了 '+(T-A.pbt)+' 秒。';
+ if(PXR)pxRec(PXR,C,n);go('arcend')}
+function cut(s,w){if(ctx.measureText(s).width<=w)return s;while(s.length>1&&ctx.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'}
+function arcCard(i){return[85+i*355,330,330,430]}
+function arcHud(){const A=AQ,L=LV[AL];ctx.save();ctx.fillStyle='rgba(6,16,18,0.85)';ctx.fillRect(1300,24,560,110);ctx.strokeStyle=L.c;ctx.lineWidth=2;ctx.strokeRect(1300,24,560,110);ctx.restore();
+ T2('得分',1326,56,BONE2,26,400,'left');T2(String(A.sc),1326,102,GOLD,52,700,'left');T2('连对',1560,56,BONE2,26,400,'left');T2(A.cb>1?'×'+A.cb:'—',1560,102,A.cb>=3?RED:BONE,48,700,'left');
+ T2('最高',1720,56,BONE2,26,400,'left');T2(String(Math.max(A.best,A.sc)),1720,102,A.best>0&&A.sc>A.best?RUST:BONE,36,600,'left')}
+function arcLamps(){const A=AQ,cb=Math.min(A.cb,10),G=[[0,3],[3,5],[5,10]];let x=1100;T2('连对点灯',x-14,165,BONE2,22,400,'right');
+ G.forEach(g=>{const full=cb>=g[1];for(let i=g[0];i<g[1];i++){const on=i<cb;ctx.save();ctx.fillStyle=full?GOLD:on?'rgba(255,178,90,0.45)':'rgba(190,180,160,0.16)';if(full){ctx.shadowColor=GOLD;ctx.shadowBlur=14}ctx.beginPath();ctx.roundRect(x,150,26,30,6);ctx.fill();ctx.restore();x+=34}x+=18});
+ if(A.cb>=10){ctx.save();ctx.fillStyle='rgba(255,178,90,'+(0.06+0.04*Math.sin(st*5))+')';ctx.fillRect(0,0,W,H);ctx.restore();T2('十连！整座城堡亮灯',960,118,GOLD,34,700)}}
+function arcQDraw(dt){const A=AQ;if(!A)return;
+ if(!A.ph){A.qt+=dt;A.tm+=dt}else{A.ft+=dt;if(A.ph===1&&A.ft>0.9)arcNext()}
+ if(step!=='arcq')return;
+ const L=LV[AL],q=A.qs[A.i],n=A.qs.length;arcHud();arcLamps();
+ T2(L.n+' · 第 '+(A.i+1)+' / '+n+' 题',120,165,L.c,32,600,'left');
+ A.qs.forEach((p,k)=>{ctx.save();ctx.fillStyle=p.r===1?GRN:p.r===0?RED:'rgba(190,180,160,0.25)';ctx.fillRect(600+k*34,153,24,24);if(k===A.i){ctx.strokeStyle=BONE;ctx.lineWidth=2;ctx.strokeRect(596+k*34,149,32,32)}ctx.restore()});
+ T2('用时 '+Math.floor(A.tm)+' 秒',1800,165,BONE2,30,600,'right');
+ ctx.save();ctx.fillStyle='rgba(6,14,16,0.88)';ctx.fillRect(120,230,1680,140);ctx.strokeStyle='rgba(95,208,255,0.45)';ctx.lineWidth=2;ctx.strokeRect(120,230,1680,140);ctx.fillStyle=BONE;ctx.font='600 42px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';wrap(q.q,160,ctx.measureText(q.q).width>1600?274:300,1600,52);ctx.restore();
+ A.rects=[];q.o.forEach((o,i)=>{const x=330,y=400+i*104,w=1400,h=86;A.rects.push([x,y,w,h]);const hv=!A.ph&&mx>=x&&mx<=x+w&&my>=y&&my<=y+h,show=A.ph>0,mk=show&&(o.ok||q.a===i);
+  let bg=hv?'rgba(60,130,140,0.6)':'rgba(20,50,54,0.8)',bd='rgba(150,200,200,0.4)';if(show&&o.ok){bg='rgba(30,110,70,0.75)';bd=GRN}else if(show&&q.a===i){bg='rgba(130,30,20,0.7)';bd=RED}
+  ctx.save();ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=bd;ctx.lineWidth=mk?3:2;ctx.strokeRect(x,y,w,h);ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(x+14,y+13,60,60);ctx.restore();
+  T2(String(i+1),x+44,y+44,GOLD,34,700);T2(o.t,x+100,y+44,BONE,34,400,'left');if(show&&o.ok)T2('✔',x+w-40,y+44,GRN,40,700);else if(show&&q.a===i)T2('✘',x+w-40,y+44,RED,40,700)});
+ if(A.ph===1){const g=A.gain,a=ease(A.ft/0.25);T2('✔ 首答正确  +100',960,862,GRN,50,700,'center',a);T2(A.ok>=n-1?'已答对 '+A.ok+' 题 · 速度分已点亮':'已答对 '+A.ok+' 题 · 答对 '+(n-1)+' 题点亮速度分',960,920,BONE2,28,400,'center',a);if(A.cb>=3)T2('连对 ×'+A.cb+'！',1580,862,RUST,44,700,'center',a)}
+ else if(A.ph===2){T2(q.a<0?'⏰ 超时了':'✘ 答错了',120,850,RED,40,700,'left');if(A.lost)T2('连对中断：重新点灯，已得分保留',1800,850,GOLD,26,600,'right');ctx.save();ctx.fillStyle=BONE;ctx.font='400 30px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';wrap('正确答案：'+q.o.find(o=>o.ok).t+'。'+q.x,120,900,1360,38);ctx.restore()}}
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(step==='arcq'&&AQ){const m={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3};if(!AQ.ph&&Object.prototype.hasOwnProperty.call(m,k)){au();arcAns(m[k])}else if(AQ.ph===2&&(k==='enter'||k===' ')){e.preventDefault();arcNext()}}else if(step==='arcend'&&(k==='enter'||k===' ')){e.preventDefault();arcStart(AL)}});
+
+/* ===== 古堡地图 · 互动章节引擎 ===== */
+const PXO={mute:false,calm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+const pxTone0=tone;tone=function(f,d,ty,v,f2){if(window.__toneLog&&!window.__recSkip)window.__toneLog.push([window.__recF||0,f,d,ty||'sine',v||0.1,f2||0]);if(!PXO.mute)pxTone0(f,d,ty,v,f2)};
+let PG=null,PXC=2,PXR=0,PXM=[],PXH=null;
+const PXD={};
+const px01=x=>x<0?0:x>1?1:x,pxez=x=>{x=px01(x);return x<0.5?2*x*x:1-Math.pow(-2*x+2,2)/2},pxl=(a,b,u)=>a+(b-a)*u;
+function pxLoad(c){let r=null;try{r=JSON.parse(localStorage.getItem('bcPx_'+c))}catch(e){}return r&&typeof r==='object'?r:{s:0,n:0,g:0,f:0,r:0}}
+function pxSave(c,r){try{localStorage.setItem('bcPx_'+c,JSON.stringify(r))}catch(e){}}
+function pxRec(c,C,n){const r=pxLoad(c);r.n=(r.n||0)+1;r.r=1;r.s=Math.max(r.s||0,C>=n?3:C>=8?2:1);pxSave(c,r)}
+function pxDone(c,m){const r=pxLoad(c);r.n=(r.n||0)+1;r[m]=1;r.s=Math.max(r.s||0,1);pxSave(c,r)}
+function pxHd(){if(CHAP===10)return '古堡地图 · 四间屋子';const D=PXD[CHAP-10];if(!D)return '古堡地图';return D.hd+(step==='arcq'||step==='arcend'?' · 纪录局':step==='pxplay'&&PG?(PG.m==='f'?' · 自己走一遍':' · 带练'):'')}
+/* ---------- 状态 ---------- */
+function pxInit(c,m,li){if(!PXD[c]||PXD[c].story)c=2;const D=PXD[c];li=Math.max(0,Math.min(D.lv.length-1,li|0));
+ PG={c:c,m:m==='f'?'f':'g',li:li,si:0,t:0,T:{},del:{},snap:{},err:0,et:0,demo:0,sel:null,drag:null,msg:null,rq:[],quiz:null,qa:0,stamps:0,intro:1,done:0,foc:-1,sh:null,lastId:null,ph:'try',Q:null,dm0:0,dmA:0,rvU:0};PXC=c;pxBegin()}
+function pxStart(c,m,li){pxInit(c,m,li);go('pxplay')}
+function pxL(){return PXD[PG.c].lv[PG.li]}
+function pxS(){return PG.done?null:pxL().st[PG.si]||null}
+function pxE(id,d){const t0=PG.T[id];if(t0==null)return 0;if(PXO.calm)return 1;return pxez((PG.t-t0)/(d||0.9))}
+function pxHas(id){return PG.T[id]!=null}
+function pxFour(){return !!(PG&&PXD[PG.c].four)}
+function pxDV(){return !!PG&&(PG.ph==='demo'||PG.rvU>PG.t)}
+function pxBegin(){PG.dmA=0;PG.ph='try';PG.act=PG.t;PG.CD=null;if(!pxFour())return;PG.intro=0;if(PG.si===0){const L=pxL();if(L.in)pxSay(L.in,BONE)}}
+function pxHold(){const L=pxL();return !!(L.hold&&L.hold())}
+/* ---------- 命中 ---------- */
+function pxSz(it){const s=it.sh;return s==='nh'?[130,80]:s==='letter'?[180,120]:s==='tool'?[250,84]:s==='num'?[150,130]:(s==='round'||s==='square'||s==='coin'||s==='foot'||s==='drop')?[100,100]:[it.w||250,it.hh||84]}
+function pxPad(w,h){const r=cv.getBoundingClientRect(),k=(r.width/W)||1,m=48/k;return Math.max(0,(m-Math.min(w,h))/2)}
+function pxIn(x,y,w,h){const p=pxPad(w,h);return mx>=x-w/2-p&&mx<=x+w/2+p&&my>=y-h/2-p&&my<=y+h/2+p}
+function pxFree(){const s=pxS();return s&&s.it?s.it.filter(i=>PG.del[i.id]==null):[]}
+function pxTgs(){const s=pxS();return s&&s.tg?s.tg:[]}
+function pxHitTg(){return pxTgs().find(t=>pxIn(t.x,t.y,t.w,t.h))}
+function pxGoal(){const s=pxS();if(!s)return null;if(s.tap)return{t:s.tap};if(s.p){const f=s.p.find(p=>PG.del[p[0]]==null);return f?{i:f[0],t:f[1]}:null}return null}
+function pxFoc(){if(!PG||PG.done||PG.quiz||PG.ph!=='try'||pxHold())return[];const a=[];pxFree().forEach(it=>{const z=pxSz(it);a.push({k:'i',o:it,x:it.x,y:it.y,w:z[0],h:z[1]})});pxTgs().forEach(t=>a.push({k:'t',o:t,x:t.x,y:t.y,w:t.w,h:t.h}));return a}
+/* ---------- 动作 ---------- */
+function pxSay(t,c){PG.msg={t:t,c:c||BONE,at:PG.t}}
+function pxOp(){PG.rq.forEach(r=>r.w--);if(!PG.quiz&&!PG.qa&&PG.rq.some(r=>r.w<=0))PG.qa=PG.t+1.3}
+function pxTry(iid,tid){const s=pxS();if(!s||!s.p)return;const p=s.p.find(q=>q[0]===iid);
+ if(p&&p[1]===tid&&PG.del[iid]==null){const t=s.tg.find(t=>t.id===tid),it=s.it.find(i=>i.id===iid),k=Object.keys(PG.del).length;PG.del[iid]=PG.t;PG.snap[iid]=it.sx!=null?[it.sx,it.sy]:(t.sn&&t.sn[k]?t.sn[k]:[t.x,t.y]);PG.sel=null;pxOp();
+  if(Object.keys(PG.del).length>=(s.n||s.p.length))pxOK();else{tone(700,0.1,'triangle',0.07);pxSay(s.pm||'✔ 放对了，继续。',GRN)}}
+ else pxBad(iid,tid)}
+function pxBad(iid,tid){const s=pxS(),b=s.bad||{};PG.err++;PG.et++;tone(240,0.07,'square',0.05);setTimeout(()=>tone(200,0.07,'square',0.05),80);
+ const tx=b[iid+'>'+tid]||b[iid]||b['>'+tid]||s.h1||'不是这里。再看看画面里的线索。';PG.sh={id:iid,at:PG.t};PG.sel=null;if(s.er&&PG.T[s.er]!=null)PG.T[s.er]=PG.t;
+ if(PG.err>=2&&pxFour()&&PG.m!=='f'){PG.err=0;PG.act=PG.t-9;pxSay('老师：'+tx+' 卡住了就点右下角「看提示」，看手指怎么做。',GOLD)}else if(PG.err>=2){if(!PG.demo&&s.rq)PG.rq.push({q:s.rq,w:2});PG.demo=1;pxSay('老师：看我做一次——慢慢亮起来的就是答案，跟着做就能过。',GOLD)}else pxSay('老师：'+tx,GOLD)}
+function pxOK(){const s=pxS();if(!s||PG.ph!=='try')return;PG.T[s.id]=PG.t;pxSay(s.ok,GRN);tone(660,0.12,'triangle',0.08);setTimeout(()=>tone(990,0.22,'triangle',0.07),110);if(s.fx)s.fx();
+ if(!s.p)pxOp();PG.err=0;PG.demo=0;PG.sel=null;PG.foc=-1;PG.lastId=s.id;if(pxFour()&&s.rv){PG.ph='card';PG.CD={s:s,at:PG.t+(s.cw||3.4)};pxBtns();return}if(pxFour()&&s.qz&&s.qz.length){PG.ph='quiz';PG.Q={l:s.qz,i:-1,nx:PG.t+1.4};pxBtns();return}pxAdv()}
+function pxAdv(){PG.Q=null;PG.del={};PG.snap={};PG.si++;if(PG.si>=pxL().st.length)PG.done=1;pxBegin();pxBtns()}
+function pxTapItem(id){const s=pxS();if(!s||!s.p)return;if((s.tg||[]).length===1){pxTry(id,s.tg[0].id);return}
+ PG.sel=PG.sel===id?null:id;tone(520,0.06,'sine',0.05);if(PG.sel){const it=s.it.find(i=>i.id===id);pxSay('拿起了「'+(it.sub||it.t)+'」，再点要放的位置。',CY)}}
+function pxTapTg(t){const s=pxS();if(!s)return;if(s.tap){if(t.id===s.tap)pxOK();else pxBad('',t.id);return}if(!s.p)return;
+ if(PG.sel){pxTry(PG.sel,t.id);return}const F=pxFree();if(F.length===1){pxTry(F[0].id,t.id);return}pxSay('先点一个要送的东西，再点这里。',CY)}
+function pxReplay(){if(!PG||!PG.lastId)return;PG.T[PG.lastId]=PG.t;tone(520,0.1,'sine',0.05);pxSay('回看这一步：只重看动画，反应方向不变，箭头始终朝前。',CY)}
+function pxNext(){PG.li++;PG.si=0;PG.done=0;PG.T={};PG.del={};PG.snap={};PG.err=0;PG.demo=0;PG.sel=null;PG.lastId=null;PG.intro=1;PG.msg=null;PG.foc=-1;tone(440,0.1,'sine',0.05);const L=pxL();if(L.fx)L.fx();pxBegin();pxBtns()}
+function pxFinish(){pxDone(PG.c,PG.m);go('pxend')}
+function pxBtns(){btns=[];const D=PXD[PG.c],s=pxS();
+ addBtn('◀ 本章',1300,144,170,48,()=>go('pxhub'));
+ addBtn(PXO.mute?'声音：关':'声音：开',1480,144,180,48,()=>{PXO.mute=!PXO.mute;bgmMute=PXO.mute;pxBtns()});
+ addBtn(PXO.calm?'动态：少':'动态：全',1670,144,190,48,()=>{PXO.calm=!PXO.calm;pxBtns()});
+ if(pxFour()&&PG.ph==='try'&&s&&PG.m!=='f'&&(s.p||s.tap))addBtn('看提示（手指演示）',1480,975,360,60,pxRedo);else if(PG.lastId&&PG.ph!=='quiz'&&PG.ph!=='card')addBtn('回看这一步',1480,975,360,60,pxReplay);
+ if(PG.done){const last=PG.li>=D.lv.length-1;addBtn(last?'完成本章 ▶':'下一间 ▶',1480,900,360,60,last?pxFinish:pxNext)}
+ else if(s&&s.btn&&PG.ph==='try'){addBtn(s.btn,1480,900,360,60,pxOK);if(s.skip)addBtn('跳过',1290,900,170,60,()=>{const id=s.id;pxOK();PG.T[id]=PG.t-9})}}
+function pxQuizOpen(){PG.qa=0;const i=PG.rq.findIndex(r=>r.w<=0);if(i<0)return;const r=PG.rq.splice(i,1)[0].q;PG.quiz={q:r.q,o:shuf(r.o.map((t,k)=>({t:t,ok:k===r.a}))),a:-1,at:PG.t,at2:0,rects:[]};tone(587,0.12,'sine',0.06)}
+function pxQuizAns(i){const Z=PG.quiz;if(!Z||Z.a>=0||!Z.o[i])return;Z.a=i;Z.at2=PG.t;if(Z.o[i].ok){PG.stamps++;tone(784,0.15,'triangle',0.08);setTimeout(()=>tone(1175,0.3,'triangle',0.07),130)}else tone(200,0.2,'sawtooth',0.05)}
+/* ---------- 绘制 ---------- */
+function pxMark(x,y,k,s,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.translate(x,y);ctx.scale(s||1,s||1);if(k==='sq'){ctx.fillStyle=CY;ctx.beginPath();ctx.roundRect(-22,-22,44,44,6);ctx.fill()}else{ctx.fillStyle=RUST;ctx.beginPath();ctx.arc(0,0,23,0,7);ctx.fill()}ctx.fillStyle=k==='sq'?'#08323a':'#fff';ctx.font='700 28px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('N',0,1);ctx.restore()}
+function pxCoinAt(x,y,a,t){ctx.save();ctx.globalAlpha*=(a==null?1:a);ctx.fillStyle=GOLD;ctx.strokeStyle='#8a5a1a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,40,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(138,90,26,0.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,31,0,7);ctx.stroke();ctx.fillStyle='#3a2408';ctx.font='700 24px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t||'ATP',x,y+1);ctx.restore()}
+function pxForm(x,y,w,h,title){ctx.save();ctx.fillStyle='rgba(40,32,22,0.92)';ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.fill();ctx.stroke();ctx.restore();if(title)T2(title,x+w/2,y+44,GOLD,30,700)}
+function pxLamp(x,y,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle=GOLD;ctx.shadowColor=GOLD;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fill();ctx.restore()}
+function pxDrawItem(it,x,y,o){o=o||{};if(it.dr){ctx.save();if(o.ghost)ctx.globalAlpha=0.5;if(o.drag){ctx.translate(x,y);ctx.scale(1.06,1.06);ctx.translate(-x,-y)}it.dr(x,y,o);ctx.restore();return}if(it.sh==='nh'){ctx.save();ctx.globalAlpha=o.ghost?0.5:1;item(it.t==='NH₃'?'NH3':'NH2',x,y+1,x,y,o.drag?1.08:1);ctx.restore();if(o.sel){ctx.save();ctx.strokeStyle=CY;ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.strokeRect(x-68,y-42,136,84);ctx.restore()}return}const c=it.c||CY,z=pxSz(it),sh=it.sh;ctx.save();ctx.globalAlpha=o.ghost?0.45:1;ctx.translate(x,y);if(o.drag){ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=24;ctx.scale(1.06,1.06)}ctx.textAlign='center';ctx.textBaseline='middle';
+ if(sh==='round'||sh==='foot'){ctx.fillStyle='rgba(20,50,54,0.95)';ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.font='700 40px '+SERIF;ctx.fillText(it.t,0,2)}
+ else if(sh==='square'){ctx.fillStyle='rgba(20,50,54,0.95)';ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(-44,-44,88,88,10);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.font='700 40px '+SERIF;ctx.fillText(it.t,0,2)}
+ else if(sh==='coin'){pxCoinAt(0,0,1,it.t)}
+ else if(sh==='drop'){ctx.fillStyle='rgba(95,208,255,0.88)';ctx.beginPath();ctx.moveTo(0,-48);ctx.bezierCurveTo(26,-14,38,4,38,14);ctx.arc(0,14,38,0,Math.PI);ctx.bezierCurveTo(-38,4,-26,-14,0,-48);ctx.fill();ctx.fillStyle='#08323a';ctx.font='700 24px '+SERIF;ctx.fillText(it.t||'H₂O',0,16)}
+ else if(sh==='letter'){ctx.fillStyle='#e9dfc8';ctx.fillRect(-85,-55,170,110);ctx.strokeStyle='#8a7a5a';ctx.lineWidth=3;ctx.strokeRect(-85,-55,170,110);ctx.beginPath();ctx.moveTo(-85,-55);ctx.lineTo(0,5);ctx.lineTo(85,-55);ctx.stroke();ctx.fillStyle=RUST;ctx.beginPath();ctx.arc(52,28,20,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 24px '+SERIF;ctx.fillText('N',52,29)}
+ else if(sh==='num'){ctx.fillStyle='rgba(20,50,54,0.95)';ctx.strokeStyle=c;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-75,-65,150,130,14);ctx.fill();ctx.stroke();ctx.fillStyle=BONE;ctx.font='700 64px '+SERIF;ctx.fillText(it.t,0,4)}
+ else{const w=z[0],ox=it.mk?-18:0;ctx.fillStyle='rgba(20,50,54,0.95)';ctx.strokeStyle=c;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-w/2,-42,w,84,14);ctx.fill();ctx.stroke();ctx.fillStyle=BONE;ctx.font='700 30px '+SERIF;ctx.fillText(it.t,ox,it.s2?-12:2);if(it.s2){ctx.fillStyle=BONE2;ctx.font='400 20px '+SERIF;ctx.fillText(it.s2,ox,20)}
+  if(it.mk==='sq'){ctx.fillStyle=CY;ctx.fillRect(w/2-48,-17,32,32);ctx.fillStyle='#08323a';ctx.font='700 22px '+SERIF;ctx.fillText('N',w/2-32,0)}else if(it.mk==='rd'){ctx.fillStyle=RUST;ctx.beginPath();ctx.arc(w/2-32,-1,17,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 22px '+SERIF;ctx.fillText('N',w/2-32,0)}}
+ if(o.sel){ctx.strokeStyle=CY;ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.strokeRect(-z[0]/2-8,-z[1]/2-8,z[0]+16,z[1]+16)}
+ ctx.restore();if(it.sub&&!o.ghost&&!o.drag)T2(it.sub,x,y+z[1]/2+20,BONE2,22,400,'center')}
+function pxDrawTg(t,gl,hint){const r=t.sh==='round';ctx.save();
+ if(gl>0){ctx.fillStyle='rgba(255,178,90,'+(0.12+0.22*gl)+')';ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.shadowColor=GOLD;ctx.shadowBlur=30*gl}
+ else{if(t.hid&&!hint){ctx.restore();return}ctx.fillStyle=hint?'rgba(95,208,255,0.08)':'rgba(255,255,255,0.03)';ctx.strokeStyle=hint?CY:'rgba(191,181,162,'+(t.dim?0.25:0.65)+')';ctx.lineWidth=3;ctx.setLineDash([10,8])}
+ ctx.beginPath();if(r)ctx.arc(t.x,t.y,Math.min(t.w,t.h)/2,0,7);else ctx.roundRect(t.x-t.w/2,t.y-t.h/2,t.w,t.h,16);ctx.fill();ctx.stroke();ctx.restore();
+ if(t.t&&!t.hid)T2(t.t,t.x,t.y-t.h/2-22,gl>0?GOLD:BONE2,24,600,'center',t.dim&&!gl?0.45:1)}
+function pxHud(D){const h=D.hud?D.hud():[];if(!h.length)return;ctx.save();ctx.fillStyle='rgba(6,16,18,0.85)';ctx.fillRect(1300,24,560,110);ctx.strokeStyle=D.c;ctx.lineWidth=2;ctx.strokeRect(1300,24,560,110);ctx.restore();const w=560/h.length;h.forEach((c,i)=>{const x=1300+w*i+w/2;T2(c[0],x,52,BONE2,22,400);T2(String(c[1]),x,98,c[2]||BONE,h.length>4?32:38,700)})}
+function pxTop(L,s){ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';
+ if(PG.intro&&L.in){ctx.fillStyle=BONE;ctx.font='600 32px '+SERIF;ctx.fillText(cut('“'+L.in+'”',1190),80,160);ctx.fillStyle=BONE2;ctx.font='400 22px '+SERIF;ctx.fillText(L.n+' · 按下任意处开始',80,202)}
+ else{const tx=PG.done?L.n+' · 完成 ✔':(s?(PG.m==='f'?(s.go||s.cap):(PG.ph==='demo'?'提示 · ':'')+s.cap):'');ctx.fillStyle=PG.done?GRN:GOLD;ctx.font='600 30px '+SERIF;wrap('▍'+(PG.done?'':L.n+'  ')+tx,80,158,1190,38)}
+ ctx.restore()}
+function pxBottom(){ctx.save();ctx.fillStyle='rgba(6,14,16,0.9)';ctx.fillRect(80,880,1760,172);ctx.strokeStyle='rgba(95,208,255,0.45)';ctx.lineWidth=2;ctx.strokeRect(80,880,1760,172);ctx.textAlign='left';ctx.textBaseline='middle';
+ const m=PG.msg;if(m){ctx.globalAlpha=PXO.calm?1:px01((PG.t-m.at)/0.25);ctx.fillStyle=m.c;ctx.font='600 30px '+SERIF;wrap(m.t,110,914,1160,40)}
+ else{ctx.fillStyle=BONE2;ctx.font='400 26px '+SERIF;wrap('可以拖，也可以先点物品、再点位置。拖到空白处会自动归位，不算错。键盘：Tab 切换、Enter 确认、R 回看。',110,914,1160,36)}
+ ctx.globalAlpha=1;const D=PXD[PG.c];ctx.font='400 22px '+SERIF;let x=110;D.lv.forEach((l,i)=>{const on=i<PG.li||i===PG.li&&PG.done,cur=i===PG.li;ctx.fillStyle=on?GRN:cur?GOLD:'rgba(191,181,162,0.5)';const tx=(on?'● ':cur?'◆ ':'○ ')+l.n.split(' ')[0];ctx.fillText(tx,x,1030);x+=ctx.measureText(tx).width+26});
+ if(PG.stamps){ctx.fillStyle=RUST;ctx.fillText('「这回自己会了」×'+PG.stamps,x+20,1030)}ctx.restore()}
+function pxQuizDraw(){const Z=PG.quiz;ctx.save();ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(8,22,24,0.98)';ctx.fillRect(420,260,1080,530);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(420,260,1080,530);ctx.restore();
+ T2('隔了两步，换个方向再问一次',470,305,GOLD,28,700,'left');ctx.save();ctx.fillStyle=BONE;ctx.font='600 34px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';wrap(Z.q,470,362,980,44);ctx.restore();
+ Z.rects=[];Z.o.forEach((o,i)=>{const x=470,y=450+i*92,w=980,h=76;Z.rects.push([x,y,w,h]);const sh=Z.a>=0,hv=!sh&&mx>=x&&mx<=x+w&&my>=y&&my<=y+h;ctx.save();ctx.fillStyle=sh&&o.ok?'rgba(30,110,70,0.8)':sh&&Z.a===i?'rgba(130,30,20,0.75)':hv?'rgba(60,130,140,0.6)':'rgba(20,50,54,0.85)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=sh&&o.ok?GRN:'rgba(150,200,200,0.4)';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.restore();T2(String(i+1),x+38,y+38,GOLD,30,700);T2(o.t,x+80,y+38,BONE,30,400,'left')});
+ if(Z.a>=0){if(Z.o[Z.a].ok){const k=PXO.calm?1:px01((PG.t-Z.at2)/0.3);ctx.save();ctx.translate(1300,748);ctx.rotate(-0.12);ctx.scale(2-k,2-k);ctx.globalAlpha=k;ctx.strokeStyle=RUST;ctx.lineWidth=5;ctx.strokeRect(-150,-34,300,68);ctx.fillStyle=RUST;ctx.font='700 36px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('这回自己会了',0,2);ctx.restore()}
+  else T2('正确答案已标绿。没关系，过一会儿还会问你。',470,748,BONE2,26,400,'left')}}
+function pxDraw(dt){if(!PG)return;PG.t+=dt;pxDmTick();pxQzTick();const D=PXD[PG.c],L=pxL(),s=pxS(),hold=pxHold();
+ if(PG.qa&&PG.t>PG.qa&&!PG.quiz&&!PG.drag)pxQuizOpen();
+ if(PG.quiz&&PG.quiz.a>=0&&PG.t-PG.quiz.at2>(PG.quiz.o[PG.quiz.a].ok?1.6:3.2))PG.quiz=null;
+ ctx.save();ctx.fillStyle='rgba(4,12,15,0.9)';ctx.fillRect(0,228,W,650);ctx.restore();L.d();
+ if(s&&!hold&&(PG.ph==='try'||PG.ph==='demo')){const G=pxGoal(),gl=(PG.demo||PG.ph==='demo')?0.5+0.5*Math.sin(PG.t*4):pxFour()&&PG.m!=='f'?0.3:0,hint=!!(PG.sel||PG.drag&&PG.drag.mv);
+  (s.tg||[]).forEach(t=>pxDrawTg(t,(PG.demo||PG.ph==='demo'||pxFour()&&PG.m!=='f')&&G&&G.t===t.id?Math.max(0.15,gl):0,hint));
+  if(s.it){s.it.forEach(it=>{if(PG.del[it.id]!=null&&!s.vanish){const p=PG.snap[it.id];pxDrawItem(it,p[0],p[1],{})}});
+   pxFree().forEach(it=>{if(PG.drag&&PG.drag.id===it.id&&PG.drag.mv)return;if(pxDmHide(it))return;let x=it.x;const k=PG.sh&&PG.sh.id===it.id?PG.t-PG.sh.at:9;if(k<0.4&&!PXO.calm)x+=Math.sin(k*60)*10*(1-k/0.4);pxDrawItem(it,x,it.y,{sel:PG.sel===it.id})});
+   if(PG.demo&&G&&G.i){const it=s.it.find(i=>i.id===G.i),t=s.tg.find(t=>t.id===G.t),u=PXO.calm?1:pxez(((PG.t*0.6)%1)*1.4);if(it&&t)pxDrawItem(it,pxl(it.x,t.x,u),pxl(it.y,t.y,u),{ghost:1})}
+   const d=PG.drag;if(d&&d.mv){const it=s.it.find(i=>i.id===d.id);if(it)pxDrawItem(it,mx-d.dx,my-d.dy,{drag:1})}}}
+ const F=pxFoc();if(PG.foc>=F.length)PG.foc=-1;const f=F[PG.foc];if(f){ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.strokeRect(f.x-f.w/2-12,f.y-f.h/2-12,f.w+24,f.h+24);ctx.restore()}
+ pxDmDraw();pxHud(D);pxTop(L,s);pxBottom();pxHintDraw();if(PG.quiz)pxQuizDraw();if(PG.Q)pxQzDraw();if(PG.CD&&PG.t>=PG.CD.at)pxCdDraw()}
+function pxDown(){if(!PG)return;PG.intro=0;if(PG.Q){pxQzDown();return}if(PG.ph==='card'){if(PG.CD&&PG.t>=PG.CD.at+0.4)pxCdClose();return}if(PG.ph==='demo')return;PG.act=PG.t;
+ if(PG.quiz){const Z=PG.quiz;if(Z.a>=0){PG.quiz=null;return}for(let i=0;i<Z.rects.length;i++){const r=Z.rects[i];if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){pxQuizAns(i);return}}return}
+ if(PG.done||pxHold())return;const F=pxFree();
+ for(let i=F.length-1;i>=0;i--){const it=F[i],z=pxSz(it);if(pxIn(it.x,it.y,z[0],z[1])){PG.drag={id:it.id,dx:mx-it.x,dy:my-it.y,x0:mx,y0:my,mv:0};return}}
+ const t=pxHitTg();if(t){pxTapTg(t);return}PG.sel=null}
+function pxMove(){const d=PG&&PG.drag;if(d&&!d.mv&&Math.hypot(mx-d.x0,my-d.y0)>14)d.mv=1}
+function pxUp(){const d=PG&&PG.drag;if(!d)return;PG.drag=null;if(!d.mv){pxTapItem(d.id);return}const t=pxHitTg();if(t)pxTry(d.id,t.id);else tone(330,0.06,'sine',0.04)}
+addEventListener('keydown',e=>{if(step!=='pxplay'||!PG)return;const k=e.key;if(PG.Q){if(/^[1-4]$/.test(k))pxQzAns(+k-1);return}if(PG.ph==='card'){if((k==='Enter'||k===' ')&&PG.CD&&PG.t>=PG.CD.at+0.4){e.preventDefault();pxCdClose()}return}if(PG.ph==='demo')return;
+ if(PG.quiz){if(PG.quiz.a<0&&/^[1-4]$/.test(k))pxQuizAns(+k-1);else if(PG.quiz.a>=0&&(k==='Enter'||k===' ')){e.preventDefault();PG.quiz=null}return}
+ const F=pxFoc();
+ if(k==='Tab'){e.preventDefault();PG.intro=0;if(F.length)PG.foc=(PG.foc+(e.shiftKey?-1:1)+F.length+(PG.foc<0&&e.shiftKey?1:0))%F.length;return}
+ if(k==='Enter'||k===' '){e.preventDefault();au();PG.intro=0;const f=F[PG.foc];if(f){if(f.k==='i')pxTapItem(f.o.id);else pxTapTg(f.o)}else{const b=btns.find(b=>/▶/.test(b.label));if(b)b.fn()}return}
+ if(k==='Escape'){PG.sel=null;PG.foc=-1}else if(k==='r'||k==='R')pxReplay()});
+/* ---------- 地图、星级、外观 ---------- */
+function pxStars(x,y,n,sz,al){for(let i=0;i<3;i++)T2('★',x+(i-1)*sz*1.15,y,i<n?GOLD:'rgba(191,181,162,0.3)',sz,700,'center',al)}
+function pxDeco(x,y,n,al){const A=al==null?1:al;[[10,'窗灯'],[30,'门牌'],[50,'夜班铭牌']].forEach((d,i)=>{const on=n>=d[0],cx=x+i*110;ctx.save();ctx.globalAlpha=A*(on?1:0.3);ctx.fillStyle=on?GOLD:'rgba(191,181,162,0.6)';if(on){ctx.shadowColor=GOLD;ctx.shadowBlur=14}if(i===0)ctx.fillRect(cx-15,y-22,30,36);else if(i===1)ctx.fillRect(cx-30,y-13,60,24);else ctx.fillRect(cx-40,y-11,80,20);ctx.restore();T2(d[1],cx,y+34,on?BONE:BONE2,20,400,'center',A*(on?1:0.55))})}
+function pxNextDeco(n){return n<10?'再完成 '+(10-n)+' 局：点亮窗灯':n<30?'再完成 '+(30-n)+' 局：挂上门牌':n<50?'再完成 '+(50-n)+' 局：夜班铭牌':'全部外观都点亮了'}
+function pxMapR(c){return[100+(c-1)*440,250,400,540]}
+function pxHubR(i){return[100,320+i*84,1240,72]}
+function pxBox(x,y,w,h,col){ctx.save();ctx.fillStyle='rgba(8,20,22,0.95)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);ctx.restore()}
+/* ---------- 四拍模式：手指示范、复位、选择题 ---------- */
+function pxDmPath(){const s=pxS();if(!s)return null;if(s.tap){const t=(s.tg||[]).find(t=>t.id===s.tap);return t?{a:[1560,800],b:[t.x,t.y],it:null}:null}if(!s.p)return null;const p=s.p[0],it=s.it.find(i=>i.id===p[0]),t=s.tg.find(t=>t.id===p[1]);return it&&t?{a:[it.x,it.y],b:[t.x,t.y],it:it}:null}
+function pxDmHide(it){if(PG.ph!=='demo')return false;if(PG.dmA)return true;const P=pxDmPath();return !!(P&&P.it&&P.it.id===it.id&&PG.t-PG.dm0>0.5)}
+function pxHand(x,y,pr){ctx.save();ctx.translate(x,y);if(pr){ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,30,0,7);ctx.stroke()}ctx.scale(pr?0.9:1,pr?0.9:1);ctx.fillStyle='rgba(255,255,255,0.95)';ctx.strokeStyle='#1a1a1a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,50);ctx.lineTo(12,39);ctx.lineTo(22,61);ctx.lineTo(31,57);ctx.lineTo(21,36);ctx.lineTo(37,36);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+function pxDmTick(){if(!PG||PG.ph!=='demo')return;const s=pxS();if(!s){PG.ph='try';return}const u=PG.t-PG.dm0;
+ if(u>=1.9&&!PG.dmA){PG.dmA=1;PG.T[s.id]=PG.t;pxSay('示范：'+s.ok,GOLD);tone(660,0.12,'triangle',0.08);setTimeout(()=>tone(990,0.22,'triangle',0.07),110);if(s.fx)s.fx()}
+ if(PG.dmA&&PG.t-PG.T[s.id]>(s.dh||3.2)){delete PG.T[s.id];PG.ph='try';PG.dmA=0;PG.del={};PG.snap={};PG.act=PG.t;pxSay('轮到你：'+s.cap,CY);tone(520,0.08,'sine',0.05);pxBtns()}}
+function pxDmDraw(){if(!PG||PG.ph!=='demo'||PG.dmA)return;const P=pxDmPath();if(!P)return;const u=PG.t-PG.dm0;if(u<0)return;const k=pxez((u-0.5)/1.2),x=pxl(P.a[0],P.b[0],k),y=pxl(P.a[1],P.b[1],k);if(P.it&&u>0.5)pxDrawItem(P.it,x,y,{ghost:1});pxHand(x+8,y+12,u>1.6)}
+function pxRedo(){if(!PG||PG.ph!=='try')return;PG.ph='demo';PG.dm0=PG.t+0.3;PG.dmA=0;PG.del={};PG.snap={};PG.sel=null;PG.err=0;pxBtns()}
+function pxQzTick(){const Q=PG&&PG.Q;if(!Q)return;if((Q.i<0||Q.ok)&&PG.t>=Q.nx)pxQzNext()}
+function pxQzNext(){const Q=PG.Q;Q.i++;if(Q.i>=Q.l.length){pxAdv();return}const z=Q.l[Q.i];Q.o=shuf(z.o.map((t,k)=>({t:t,ok:k===0})));Q.bad={};Q.first=1;Q.ok=0;Q.st=0;Q.rects=[];tone(587,0.12,'sine',0.06)}
+function pxQzAns(i){const Q=PG&&PG.Q;if(!Q||Q.i<0||Q.ok||!Q.o||!Q.o[i]||Q.bad[i])return;const z=Q.l[Q.i];
+ if(Q.o[i].ok){Q.ok=1;Q.nx=PG.t+(Q.first?1.6:1.2);if(Q.first){PG.stamps++;Q.st=PG.t}tone(784,0.15,'triangle',0.08);setTimeout(()=>tone(1175,0.3,'triangle',0.07),130);pxSay('✔ '+(z.e||'答对了。'),GRN)}
+ else{Q.bad[i]=1;Q.first=0;PG.et++;tone(200,0.2,'sawtooth',0.05);pxSay('再看一眼：'+z.h,GOLD);const r=z.rp||PG.lastId;if(r&&PG.T[r]!=null)PG.T[r]=PG.t;if(z.dm)PG.rvU=PG.t+3.2}}
+function pxQzDown(){const Q=PG.Q;if(!Q||Q.i<0)return;for(let i=0;i<Q.rects.length;i++){const r=Q.rects[i];if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){pxQzAns(i);return}}}
+function pxQzDraw(){const Q=PG.Q;if(!Q||Q.i<0||!Q.o)return;const z=Q.l[Q.i];ctx.save();ctx.fillStyle='rgba(8,22,24,0.96)';ctx.fillRect(80,724,1760,328);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(80,724,1760,328);ctx.restore();
+ T2('选择题 '+(Q.i+1)+' / '+Q.l.length,110,754,GOLD,22,700,'left');ctx.save();ctx.font='600 30px '+SERIF;const qq=cut(z.q,1500);ctx.restore();T2(qq,290,754,BONE,30,600,'left');
+ Q.rects=[];Q.o.forEach((o,i)=>{const x=110+(i%2)*860,y=782+Math.floor(i/2)*84,w=830,h=70;Q.rects.push([x,y,w,h]);const sh=Q.ok&&o.ok,bd=Q.bad[i],hv=!Q.ok&&!bd&&mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
+  ctx.save();ctx.fillStyle=sh?'rgba(30,110,70,0.85)':bd?'rgba(90,30,24,0.6)':hv?'rgba(60,130,140,0.6)':'rgba(20,50,54,0.92)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=sh?GRN:bd?'rgba(255,74,58,0.5)':'rgba(150,200,200,0.4)';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.restore();
+  T2(String(i+1),x+32,y+35,GOLD,28,700);ctx.save();ctx.font='400 26px '+SERIF;const tx=cut(o.t,740);ctx.restore();T2(tx,x+64,y+35,bd?BONE2:BONE,26,400,'left');if(bd)T2('✕',x+w-30,y+35,RED,30,700)});
+ if(PG.msg){ctx.save();ctx.fillStyle=PG.msg.c;ctx.font='600 28px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';wrap(PG.msg.t,110,990,1700,36);ctx.restore()}
+ if(Q.ok&&Q.st){const k=PXO.calm?1:px01((PG.t-Q.st)/0.3);ctx.save();ctx.translate(1640,754);ctx.rotate(-0.1);ctx.scale(2-k,2-k);ctx.globalAlpha=k;ctx.strokeStyle=RUST;ctx.lineWidth=4;ctx.strokeRect(-130,-26,260,52);ctx.fillStyle=RUST;ctx.font='700 30px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('这回自己会了',0,2);ctx.restore()}}
+/* ---------- 提示频闪、复习卡 ---------- */
+function pxHintDraw(){if(!pxFour()||PG.ph!=='try'||PG.m==='f'||PG.done||PG.drag)return;const s=pxS();if(!s||!(s.p||s.tap)||PG.t-PG.act<5)return;const k=PXO.calm?1:0.5+0.5*Math.sin(PG.t*9);
+ ctx.save();ctx.globalAlpha=0.35+0.65*k;ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.shadowColor=GOLD;ctx.shadowBlur=24*k;ctx.strokeRect(1470,965,380,80);ctx.restore();T2('卡住了？点这里看提示 →',1450,1005,GOLD,26,700,'right',0.5+0.5*k)}
+function pxRich(s,x,y,sz,a){const P=s.split(/[【】]/);ctx.save();ctx.globalAlpha=a;ctx.font='600 '+sz+'px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';let w=0;P.forEach(p=>w+=ctx.measureText(p).width);let cx=x-w/2;
+ P.forEach((p,i)=>{const pw=ctx.measureText(p).width;if(i%2){ctx.fillStyle='rgba(255,178,90,0.2)';ctx.fillRect(cx-4,y-sz*0.66,pw+8,sz*1.32);ctx.fillStyle=GOLD}else ctx.fillStyle=BONE;ctx.fillText(p,cx,y);cx+=pw});ctx.restore()}
+function pxCdDraw(){const C=PG.CD,s=C.s,u=PG.t-C.at,L=[].concat(s.rv),a=PXO.calm?1:pxez(u/0.3),h=150+L.length*62+(s.mm?84:0),y0=540-h/2;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,'+(0.55*a)+')';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.fillStyle='rgba(8,22,24,0.97)';ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(330,y0,1260,h,20);ctx.fill();ctx.stroke();ctx.restore();
+ T2('复习重点',960,y0+48,GOLD,34,700,'center',a);
+ L.forEach((l,i)=>pxRich(l,960,y0+112+i*62,32,PXO.calm?1:pxez((u-0.3-i*0.35)/0.3)));
+ if(s.mm){const b=PXO.calm?1:pxez((u-0.4-L.length*0.35)/0.3),yy=y0+112+L.length*62+20;ctx.save();ctx.globalAlpha=b;ctx.fillStyle='rgba(255,95,58,0.14)';ctx.fillRect(400,yy-28,1120,56);ctx.restore();pxRich('记忆钩子：'+s.mm,960,yy,28,b)}
+ if(u>0.4)T2('点任意处继续 ▶',960,y0+h-30,BONE2,24,400,'center',PXO.calm?1:0.55+0.45*Math.sin(PG.t*4))}
+function pxCdClose(){const C=PG.CD;if(!C)return;const s=C.s;PG.CD=null;tone(520,0.08,'sine',0.05);if(s.qz&&s.qz.length){PG.ph='quiz';PG.Q={l:s.qz,i:-1,nx:PG.t+0.3};pxBtns();return}pxAdv()}
+/* ===== 第 1 章（剧情，地图卡片） ===== */
+PXD[1]={k:'01',n:'氨基换手',p:'转氨基',c:RUST,hd:'第 1 章 · 氨基换手',q:'氨基去哪了？',intro:'车间血氨报警：一个氨基离开了氨基酸，下落不明。',line:'转氨只是换手，氨基汇集到谷氨酸。',bank:3,story:1,lv:[],
+ rows:['开场：雨夜古堡，接下追踪任务','动手拆氨基：警报响起，氨有毒','找接收者：只有 α-酮戊二酸接得住','转氨对调：倒带看它可逆','PLP ⇄ PMP：辅酶在酶里接力']};
+/* ===== 第 2 章 · 双氮邮局（尿素循环） ===== */
+const C2F=[[1,'氨甲酰磷酸',520,330],[2,'瓜氨酸',740,620],[3,'精氨酸代琥珀酸',960,1150],[4,'精氨酸+延胡索酸',1180,1400],[5,'尿素+鸟氨酸',1400,1650]];
+function c2Foot(n){const f=C2F[n-1];return{id:'f'+n,t:String(n),sub:f[1],sh:'foot',c:n<3?TEAL:CY,x:f[2],y:790,sx:f[3],sy:520}}
+function c2Knock(){[0,180].forEach(d=>setTimeout(()=>{tone(95,0.09,'square',0.09);tone(70,0.12,'sine',0.08)},350+d))}
+function c2L0(){const A=pxHas('p1'),B=pxHas('p2'),C=pxHas('p4')&&pxE('p4',1.8)>=1;
+ if(!A){ctx.save();ctx.fillStyle='#2a1a10';ctx.fillRect(140,260,240,560);ctx.strokeStyle='#5a3a20';ctx.lineWidth=6;ctx.strokeRect(140,260,240,560);ctx.fillStyle='#000';ctx.fillRect(370,500,16,120);ctx.fillStyle=GOLD;ctx.beginPath();ctx.arc(330,560,10,0,7);ctx.fill();ctx.restore();T2('门外 · 肌肉寄来的信',260,236,BONE2,24);
+  const g=0.6+0.4*Math.sin(PG.t*2);ctx.save();ctx.fillStyle='rgba(255,178,90,'+(0.16+0.14*g)+')';ctx.fillRect(1280,370,340,300);ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.strokeRect(1280,370,340,300);ctx.beginPath();ctx.moveTo(1450,370);ctx.lineTo(1450,670);ctx.moveTo(1280,520);ctx.lineTo(1620,520);ctx.stroke();ctx.restore();
+  ['肾','脑','肌肉'].forEach((s,i)=>{ctx.save();ctx.fillStyle='rgba(20,30,34,0.9)';ctx.fillRect(700+i*170,420,120,150);ctx.strokeStyle='rgba(191,181,162,0.3)';ctx.lineWidth=2;ctx.strokeRect(700+i*170,420,120,150);ctx.restore();T2(s,760+i*170,610,BONE2,22,400,'center',0.6)});return}
+ if(!B){const e=pxE('p2',1.6);T2('信封背面 · 寄信人',960,262,BONE2,28);
+  CP(e>0.6?'丙酮酸':'丙氨酸',560,470,260,84,GOLD,e>0.6?'只剩碳架，留在原地':'来自肌肉');CP(e>0.6?'谷氨酸':'α-酮戊二酸',1360,470,280,84,CY,e>0.6?'接住了氮':'第 1 章的接收者');
+  AR(700,470,1210,470,BONE2,0.5);T2('ALT · PLP 只在酶里接力',955,420,GOLD,26,600);pxMark(pxl(670,1480,e),428-Math.sin(Math.PI*e)*90,'rd',1);
+  T2('另一封信：外周组织也可以用谷氨酰胺运氮',960,640,BONE2,26);CP('谷氨酰胺',960,712,220,64,GRN,null,0.85);T2('转氨只是换手：这一步不产生游离氨',960,800,RUST,28,600,'center',e);return}
+ if(!C){BOX(100,250,860,600,TEAL,'肝细胞');pxForm(1000,280,780,520,'尿素邮单 · 两个氮');
+  T2('现在是另一种反应',530,325,GOLD,30,700);T2('谷氨酸脱氢酶（GDH）· 氧化脱氨',530,367,BONE2,26);
+  CP('谷氨酸',250,450,200,76,GOLD);AR(355,450,585,450,BONE2);T2('NAD⁺ → NADH',470,412,BONE2,22);CP('α-酮戊二酸',735,450,260,76,CY,'回去再接氨基');
+  const a=pxHas('p3');if(!a){AR(470,475,590,600,RED,0.8);T2('放出 NH₃',400,560,RED,26,600)}
+  if(a){pxMark(1220,500,'rd',2.6-0.9*(1-pxE('p3',0.5)));T2('第一个氮：来自氨',1220,610,RUST,24,600)}
+  if(pxHas('p4')){const e=pxE('p4',0.8);pxMark(pxl(640,1560,e),pxl(780,500,e),'sq',pxl(1,2.6,e));T2('第二个氮：来自天冬氨酸',1560,610,CY,24,600,'center',e);const u=pxE('p4',1.5);T2('尿素  H₂N–CO–NH₂',1390,690,GRN,34,700,'center',u);T2('两个氮一起坐上尿素离开',1390,740,BONE2,24,400,'center',u)}
+  return}
+ pxForm(560,280,800,440,'新邮单：第二个氮由谁送来？');pxMark(760,500,'rd',2.2);T2('第一个氮：氨',760,600,RUST,24,600);T2('＋',960,505,BONE2,48,700);
+ if(pxHas('p5')){const e=pxE('p5',0.6);pxMark(1180,520,'sq',pxl(3.4,2.4,e),e);T2('天冬氨酸',1180,630,CY,26,600,'center',e);T2('★ 第一扇窗点亮',960,790,GOLD,34,700,'center',pxE('p5',1.4))}}
+function c2L1(){const a=pxHas('a'),b=pxHas('b');
+ if(!a){const g=0.5+0.5*Math.sin(PG.t*2.4);ctx.save();ctx.fillStyle='#6a2e22';ctx.strokeStyle='rgba(255,178,90,'+(0.35+0.45*g)+')';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(960,520,260,160,-0.12,0,7);ctx.fill();ctx.stroke();ctx.restore();T2('肝',960,520,BONE,64,700);T2('点一下，拉开剖面',960,722,BONE2,28);return}
+ const e=pxE('a',1.0);ctx.save();ctx.globalAlpha=e;BOX(120,270,760,460,TEAL,'线粒体');BOX(1000,270,800,460,CY,'胞质');ctx.restore();T2('膜',940,500,BONE2,24,400,'center',e);
+ if(b){const e2=pxE('b',1.2);C2F.forEach((f,i)=>{const it=c2Foot(f[0]);pxDrawItem(it,it.sx,it.sy,{});pxLamp(it.sx,400,e2)});T2('左边两盏灯 · 右边三盏灯',960,800,GOLD,30,700,'center',e2)}}
+function c2L2(){const a=pxHas('a'),e=pxE('a',1.4);BOX(100,250,1720,580,TEAL,'线粒体');
+ ctx.save();ctx.fillStyle='rgba(30,40,44,0.95)';ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(780,380,360,260,20);ctx.fill();ctx.stroke();ctx.restore();T2('CPS-Ⅰ',960,412,GOLD,32,700);T2('AGA 已插好 · 已激活',960,612,GRN,22,600);
+ CP('HCO₃⁻',620,450,170,64,BONE2,'已就位');
+ [900,1020].forEach(x=>{if(!a)pxCoinAt(x,330,1);else pxCoinAt(x,330-60*e,1-e)});if(a)T2('−2 ATP',960,300-30*e,RED,30,700,'center',Math.sin(Math.PI*Math.min(e,0.999))+(e>=1?0:0));
+ if(a){CP('氨甲酰磷酸',pxl(960,1460,e),500,260,76,RUST,'NH₃ + HCO₃⁻ + 2ATP',e);pxMark(960,510,'rd',1.4,1-e)}
+ if(pxHas('b')){T2('✔ 第一枚氮：游离氨',1460,660,GRN,28,700,'center',pxE('b'))}}
+function c2L3(){const a=pxHas('a'),b=pxHas('b');BOX(100,250,860,580,TEAL,'线粒体');BOX(1100,250,720,580,CY,'胞质');
+ ctx.save();ctx.fillStyle='#4a2e18';ctx.fillRect(985,420,90,240);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(985,420,90,240);ctx.restore();T2('门',1030,400,BONE2,24);
+ if(!a)CP('氨甲酰磷酸',560,380,280,80,RUST,'在这里接货');else if(!b){const e=pxE('a');T2('鸟氨酸 + 氨甲酰磷酸 → 瓜氨酸',560,380,GOLD,28,700,'center',e);T2('OTC · 鸟氨酸氨甲酰转移酶',560,422,BONE2,22,400,'center',e)}
+ if(b){const e=pxE('b',1.2);CP('瓜氨酸',pxl(560,1420,e),540,220,76,GRN,e>0.95?'到胞质了':null);T2('线粒体 → 胞质',1030,700,GRN,26,700,'center',e)}}
+function c2L4(){const a=pxHas('a'),b=pxHas('b');BOX(100,250,1720,580,CY,'胞质');
+ const pl=b?pxE('b',0.6):0;ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(1060,560);const an=-0.6+1.2*pl;ctx.lineTo(1060+Math.sin(an)*130,560-Math.cos(an)*130);ctx.stroke();ctx.fillStyle=RUST;ctx.beginPath();ctx.arc(1060+Math.sin(an)*130,560-Math.cos(an)*130,18,0,7);ctx.fill();ctx.restore();
+ if(!a)CP('瓜氨酸',620,450,240,80,GRN,'从线粒体来');
+ else if(!b){const e=pxE('a');CP('精氨酸代琥珀酸',620,450,320,80,GOLD,null,e);T2('ATP → AMP + PPi（2 个高能键）',620,545,RED,24,600,'center',e)}
+ else{const e=pxE('b',1.2);CP('精氨酸',pxl(620,1450,e),360,220,76,GOLD,null,e);CP('延胡索酸',pxl(620,1450,e),600,220,76,CY,'→ 三羧酸循环',e);ctx.save();ctx.globalAlpha=e;ctx.fillStyle=RUST;ctx.fillRect(1600,575,120,50);ctx.restore();T2('票根',1660,600,'#fff',24,700,'center',e)}}
+function c2L5(){const a=pxHas('a'),b=pxHas('b');BOX(100,250,1720,580,CY,'胞质');
+ if(!a)CP('精氨酸',700,450,240,80,GOLD,'精氨酸酶在旁边');
+ if(b){const e=pxE('b',1.4);CP('尿素',1450,380,220,70,GRN,'两个氮离开',1);CP('鸟氨酸',1450,660,220,70,GOLD,'回线粒体上班',1);pxDrawItem({sh:'letter',t:''},pxl(-120,300,e),330,{});T2('第二封信进门了',pxl(-120,300,e),420,BONE,26,600,'center',e)}}
+PXD[2]={k:'02',n:'双氮邮局',p:'尿素循环',c:GRN,hd:'第 2 章 · 双氮邮局',q:'谁要坐回程车？',intro:'上一班说氨基已经交出去了。可我这儿怎么还有一堆氮？',line:'尿素带走两个氮，鸟氨酸还得回来上班。',bank:2,
+ nx:'第 3 章：那颗糖 ▶',out:'车间递来一张耗能账单：刚才那几枚 ATP 是从哪来的？下一站：研究所桌上那颗没被选中的葡萄糖。',ext:['延伸：脱氨 · 运氨 · 高血氨',()=>{CHAP=2;free=0;freeT=0;go('c2a')}],
+ facts:['部位：肝细胞。前两步在线粒体，后三步在胞质','两个氮：第一个来自游离 NH₃（CPS-Ⅰ），第二个来自天冬氨酸','能量：3 个 ATP，相当于 4 个高能磷酸键','鸟氨酸进、鸟氨酸出；延胡索酸连到三羧酸循环'],
+ hud(){const l=PG.li;let a,b;if(l===0){a=pxHas('p3');b=pxHas('p4')}else{a=l>2||l===2&&pxHas('a');b=l>4||l===4&&pxHas('a')}return[['氮印',(a?'●':'○')+' '+(b?'■':'□'),RUST],['小屋',l===0?'序幕':l+' / 5',BONE],['尿素出车',l===5&&pxHas('b')?'1':'0',GRN]]},
+ lv:[
+ {n:'序幕 · 一封信',in:'咚咚。值班员递进一封信：“肌肉寄来的氮，谁送到了肝脏？”',sum:'丙氨酸、谷氨酰胺把氮运到肝；转氨不放氨，GDH 才放出 NH₃。',fx:c2Knock,d:c2L0,hold:()=>pxHas('p4')&&!pxHas('p5')&&pxE('p4',1.8)<1,
+  st:[
+  {id:'p1',cap:'门缝伸出一封带橙色 N 印章的信。氮到了，先把信送到肝脏：拖到亮着的窗，或直接点窗。',go:'把信送到肝脏',it:[{id:'letter',t:'信',sh:'letter',x:470,y:560}],tg:[{id:'win',t:'肝脏',x:1450,y:520,w:340,h:300}],p:[['letter','win']],ok:'信飞进肝脏的窗，灯亮了一格。'},
+  {id:'p2',cap:'信封翻面：寄信的是丙氨酸，旁边是第 1 章的 α-酮戊二酸。点「看交接」，也可以跳过。',go:'看交接',btn:'看交接 ▶',skip:1,ok:'氮标记交给了 α-酮戊二酸，它变成谷氨酸；丙氨酸只剩碳架，变回丙酮酸，留在原地。这一步是转氨，不产生游离氨。'},
+  {id:'p3',cap:'镜头进到肝细胞，现在是另一种反应：GDH 让谷氨酸放出氨。把带橙色标记的 NH₃ 放进第一枚空印章（点印章也行）。',go:'点亮第一枚印章',it:[{id:'nh3',t:'N',sub:'NH₃',sh:'round',c:RUST,x:640,y:640}],tg:[{id:'st1',t:'第一枚',x:1220,y:500,w:150,h:150,sh:'round'}],p:[['nh3','st1']],ok:'第一个氮来自氨。'},
+  {id:'p4',cap:'第二枚印章还空着。天冬氨酸拿着方形的氮进门了，把它拖到同形的空位。',go:'交付第二枚印章',it:[{id:'asp',t:'天冬氨酸',mk:'sq',w:260,x:640,y:780}],tg:[{id:'st2',t:'第二枚',x:1560,y:500,w:150,h:150}],p:[['asp','st2']],ok:'两枚印合上：一个氮来自氨，一个来自天冬氨酸。它们会一起坐上尿素离开。'},
+  {id:'p5',cap:'新邮单遮住了刚才的字，只留下两个来源图标。自己找出第二位送信人，拖到问号上，或直接点他。',go:'找出第二位送信人',er:'p4',
+   it:[{id:'a2',t:'天冬氨酸',mk:'sq',w:250,x:560,y:790},{id:'orn',t:'鸟氨酸',w:250,c:GOLD,x:960,y:790},{id:'gln',t:'谷氨酰胺',mk:'rd',w:250,c:GRN,x:1360,y:790}],tg:[{id:'who',t:'第二个氮 · 送信人',x:1180,y:520,w:300,h:130}],p:[['a2','who']],
+   bad:{orn:'这位要坐回程车。找找谁手里还拿着方形的氮。',gln:'谷氨酰胺手里是圆印，到了肝要先放出氨。找找谁手里拿着方形的氮。'},
+   rq:{q:'尿素里的两个氮，哪一个来自天冬氨酸？',o:['第二个，在胞质里接上的','第一个，在线粒体里接上的','两个都是'],a:0},ok:'找对了，第二位送信人是天冬氨酸。第一扇窗点亮。'}]},
+ {n:'01 认门',in:'先认路：尿素循环要跑两个房间。',sum:'前两步在线粒体，后三步在胞质。',d:c2L1,
+  st:[
+  {id:'a',cap:'点肝脏，拉开剖面。',go:'拉开肝脏剖面',tg:[{id:'liver',t:'肝脏',x:960,y:520,w:520,h:330,hid:1}],tap:'liver',ok:'剖面拉开了：左边是线粒体，右边是胞质。'},
+  {id:'b',cap:'把五枚脚印放进对应的房间：前两枚在线粒体，后三枚在胞质。拖过去，或先点脚印再点房间。',go:'五枚脚印各归其位',it:[1,2,3,4,5].map(c2Foot),
+   tg:[{id:'mi',t:'线粒体',x:500,y:500,w:760,h:460,hid:1},{id:'cy',t:'胞质',x:1400,y:500,w:800,h:460,hid:1}],p:[['f1','mi'],['f2','mi'],['f3','cy'],['f4','cy'],['f5','cy']],pm:'✔ 这一枚放对了。',
+   bad:{'f1>cy':'前两步离不开线粒体：CPS-Ⅰ 和 OTC 都在线粒体里。','f2>cy':'瓜氨酸是在线粒体里生成的，之后才出门。','f3>mi':'瓜氨酸出门以后，后三步都在胞质。','f4>mi':'瓜氨酸出门以后，后三步都在胞质。','f5>mi':'瓜氨酸出门以后，后三步都在胞质。'},
+   rq:{q:'瓜氨酸是在哪里生成的？',o:['线粒体','胞质','细胞核'],a:0},ok:'左边两盏灯，右边三盏灯。以后想不起在哪一步发生，就看脚印。'}]},
+ {n:'02 第一枚氮',in:'线粒体里有台机器，只吃圆形的氮。',sum:'NH₃ + HCO₃⁻ + 2ATP → 氨甲酰磷酸（CPS-Ⅰ，需 AGA）。',d:c2L2,
+  st:[
+  {id:'a',cap:'在线粒体里，把氨的圆印放进机器的进料口。碳酸氢根已经就位。',go:'把第一枚氮放进 CPS-Ⅰ',it:[{id:'nh3',t:'N',sub:'NH₃ 圆印',sh:'round',c:RUST,x:380,y:770},{id:'sq',t:'N',sub:'方印',sh:'square',c:CY,x:620,y:770}],
+   tg:[{id:'cps',t:'进料口',x:960,y:515,w:140,h:140,sh:'round'}],p:[['nh3','cps']],bad:{sq:'这台机器只收圆印，也就是游离氨。方印要等到胞质那一步才用。'},
+   rq:{q:'CPS-Ⅰ 合成一个氨甲酰磷酸，消耗几枚 ATP？',o:['2 枚','1 枚','3 枚'],a:0},ok:'机器自动扣两枚 ATP：NH₃ + HCO₃⁻ + 2ATP → 氨甲酰磷酸。CPS-Ⅰ 要 N-乙酰谷氨酸（AGA）激活才转得动。'},
+  {id:'b',cap:'机器把长名字读出来了：氨甲酰磷酸。只问一句：这一枚氮是谁给的？把答案拖到问号上。',go:'这一枚氮谁给的？',it:[{id:'n',t:'游离氨 NH₃',w:250,c:RUST,x:420,y:780},{id:'d',t:'天冬氨酸',w:250,x:740,y:780},{id:'q',t:'谷氨酰胺',w:250,c:GRN,x:1060,y:780}],
+   tg:[{id:'ans',t:'这一枚氮谁给的？',x:1460,y:660,w:300,h:90}],p:[['n','ans']],bad:{d:'天冬氨酸的氮要到胞质那一步才进来。',q:'用谷氨酰胺的是胞质里的 CPS-Ⅱ，它管嘧啶合成，不管尿素。'},
+   rq:{q:'线粒体里的 CPS-Ⅰ 用什么作氮源？',o:['游离氨','谷氨酰胺','天冬氨酸'],a:0},ok:'对，这一枚氮来自游离氨。'}]},
+ {n:'03 谁出门',in:'空车出门没用，先接货。',sum:'鸟氨酸 + 氨甲酰磷酸 → 瓜氨酸（OTC），瓜氨酸出线粒体。',d:c2L3,
+  st:[
+  {id:'a',cap:'把鸟氨酸送去接货：拖到氨甲酰磷酸上。',go:'鸟氨酸先接货',it:[{id:'orn',t:'鸟氨酸',s2:'空车',w:240,c:GOLD,x:400,y:720}],
+   tg:[{id:'cp',t:'',x:560,y:380,w:300,h:96,hid:1},{id:'door',t:'',x:1030,y:540,w:110,h:240,hid:1}],p:[['orn','cp']],bad:{'orn>door':'门牌：先接货。空车出门没用，先去接氨甲酰磷酸。'},
+   rq:{q:'鸟氨酸接上氨甲酰基以后，叫什么？',o:['瓜氨酸','精氨酸','尿素'],a:0},ok:'接好了：鸟氨酸 + 氨甲酰磷酸 → 瓜氨酸（鸟氨酸氨甲酰转移酶，OTC）。名牌变成了瓜氨酸。'},
+  {id:'b',cap:'点瓜氨酸，让它穿过门。',go:'送瓜氨酸出门',it:[{id:'cit',t:'瓜氨酸',w:240,c:GRN,x:560,y:540}],tg:[{id:'door',t:'',x:1030,y:540,w:110,h:240,hid:1}],p:[['cit','door']],ok:'瓜氨酸从线粒体走到了胞质。'}]},
+ {n:'04 第二枚氮',in:'胞质这边，送信人拿着方形的氮。',sum:'瓜氨酸 + 天冬氨酸 → 精氨酸代琥珀酸（ATP→AMP），再裂解出精氨酸和延胡索酸。',d:c2L4,
+  st:[
+  {id:'a',cap:'在胞质里，给瓜氨酸接上天冬氨酸的方印。',go:'接上第二枚氮',it:[{id:'asp',t:'天冬氨酸',mk:'sq',w:260,x:380,y:770},{id:'nh3',t:'N',sub:'NH₃',sh:'round',c:RUST,x:720,y:770}],
+   tg:[{id:'cit',t:'',x:620,y:450,w:300,h:96,hid:1}],p:[['asp','cit']],bad:{nh3:'胞质这一步的氮来自天冬氨酸的方印，不是游离氨。'},
+   rq:{q:'尿素循环里，ATP 变成 AMP 的是哪一步？',o:['生成精氨酸代琥珀酸','生成氨甲酰磷酸','精氨酸水解'],a:0},ok:'瓜氨酸 + 天冬氨酸 → 精氨酸代琥珀酸。这一步 ATP 变成 AMP，算 2 个高能磷酸键。'},
+  {id:'b',cap:'拉一下分拣杆。',go:'分拣',tg:[{id:'lev',t:'分拣杆',x:1060,y:480,w:140,h:230}],tap:'lev',ok:'精氨酸代琥珀酸分成精氨酸和延胡索酸。延胡索酸留下一张橙色票根，第 4 章还会见到它。'}]},
+ {n:'05 发车',in:'最后一站：一个出门，一个回家。',sum:'精氨酸水解成尿素和鸟氨酸；尿素带两个氮离开，鸟氨酸回线粒体。',d:c2L5,
+  st:[
+  {id:'a',cap:'点水滴，让精氨酸水解。',go:'水解精氨酸',it:[{id:'w',t:'H₂O',sh:'drop',x:400,y:740}],tg:[{id:'arg',t:'',x:700,y:450,w:280,h:96,hid:1}],p:[['w','arg']],ok:'精氨酸酶把精氨酸水解成尿素和鸟氨酸。'},
+  {id:'b',cap:'把尿素拖到外送箱，鸟氨酸拖到回程门。',go:'尿素寄走，鸟氨酸回程',it:[{id:'u',t:'尿素',s2:'带走 2 个氮',w:240,c:GRN,x:700,y:380},{id:'o',t:'鸟氨酸',s2:'回程',w:240,c:GOLD,x:700,y:600}],
+   tg:[{id:'out',t:'外送箱 → 血液 → 肾',x:1450,y:380,w:320,h:150},{id:'back',t:'回程门 → 线粒体',x:1450,y:670,w:320,h:150}],p:[['u','out'],['o','back']],pm:'✔ 送对了一个。',
+   bad:{'u>back':'尿素带着两个氮要离开，回程门只留给鸟氨酸。','o>out':'鸟氨酸还得回来上班，别把它寄走。'},
+   rq:{q:'精氨酸水解以后，哪个产物要回线粒体继续上班？',o:['鸟氨酸','尿素','延胡索酸'],a:0},ok:'两个氮随尿素离开，鸟氨酸返回线粒体。第二封信马上就进门了。'}]}
+ ]};
+/* ===== 第 3 章 · 那颗没被选中的葡萄糖（第一幕 红细胞夜班 · 糖酵解） ===== */
+const C3X=720,C3Y=520;
+function c3P(x,y,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=RUST;ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.fill();ctx.restore();T2('P',x,y+1,'#fff',28,700,'center',a)}
+function c3Bead(x,y,n){ctx.save();ctx.fillStyle='rgba(244,238,226,0.95)';ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();ctx.stroke();ctx.restore();T2('C'+n,x,y+1,'#3a2408',22,700)}
+function c3Chain(pts,ns){ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=6;ctx.beginPath();pts.forEach((p,i)=>{if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1])});ctx.stroke();ctx.restore();pts.forEach((p,i)=>c3Bead(p[0],p[1],ns[i]))}
+function c3Glu(y,pl,pr,bend,lab){const pts=[];for(let i=0;i<6;i++)pts.push([C3X+i*110,y-Math.sin(Math.PI*i/5)*45*(bend||0)]);c3Chain(pts,[1,2,3,4,5,6]);c3P(C3X-90,y,pl);c3P(C3X+640,y,pr);if(lab)T2(lab,C3X+275,y+88,BONE,28,600)}
+function c3Split(e,b2){const L=[],R=[];for(let i=0;i<3;i++){const x0=C3X+i*110;L.push([pxl(x0,450+i*110,e),pxl(480,450-(i===1?30*(1-b2):0),e)])}for(let i=3;i<6;i++){const x0=C3X+i*110;R.push([pxl(x0,1250+(i-3)*110,e),pxl(480,450,e)])}
+ c3Chain(L,[1,2,3]);c3Chain(R,[4,5,6]);c3P(L[0][0]-90,L[0][1],1);c3P(R[2][0]+90,R[2][1],1)}
+const c3Coins=(xs)=>xs.map((p,i)=>({id:'c'+(i+1),t:'ATP',sh:'coin',x:p[0],y:p[1]}));
+function c3Bg(t){BOX(100,280,1720,560,GOLD,t)}
+function c3Door(ok){ctx.save();ctx.strokeStyle='rgba(191,181,162,0.55)';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(1450,300);ctx.lineTo(1450,430);ctx.moveTo(1450,650);ctx.lineTo(1450,820);ctx.stroke();ctx.strokeStyle=ok?CY:'rgba(255,74,58,0.75)';ctx.lineWidth=4;ctx.strokeRect(1420,440,60,200);ctx.restore();T2('细胞膜',1540,810,BONE2,20)}
+function c3Atp(x,y,n,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=BONE2;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-60,y);ctx.lineTo(x-60+(n-1)*60,y);ctx.stroke();for(let i=0;i<n;i++){const L=n===3&&i===2;ctx.fillStyle=L?RUST:'rgba(191,181,162,0.85)';if(L){ctx.shadowColor=RUST;ctx.shadowBlur=20}ctx.beginPath();ctx.arc(x-60+i*60,y,L?20:16,0,7);ctx.fill();ctx.shadowBlur=0}ctx.restore();T2(n>=3?'ATP':'ADP',x,y+46,GOLD,26,700,'center',a)}
+function c3Nad(x,y,full,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=full?CY:'rgba(20,50,54,0.95)';ctx.strokeStyle=CY;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,44,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#040c0f';ctx.beginPath();ctx.arc(x+30,y-28,14,0,7);ctx.fill();if(full){ctx.fillStyle=GOLD;ctx.beginPath();ctx.arc(x+30,y-28,8,0,7);ctx.fill()}ctx.restore();T2(full?'NADH':'NAD⁺',x,y+6,full?'#08323a':CY,24,700,'center',a)}
+function c3Opt(o){o.forEach((p,i)=>{const x=480+i*480;ctx.save();ctx.fillStyle='rgba(20,50,54,0.9)';ctx.strokeStyle='rgba(191,181,162,0.5)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-220,752,440,72,12);ctx.fill();ctx.stroke();ctx.restore();T2(p,x,788,BONE,26,600)})}
+const c3OT=ids=>ids.map((id,i)=>({id:id,t:'',x:480+i*480,y:788,w:440,h:72}));
+function c3Cur(){const s=PG.done?null:pxS();return s?s.id:''}
+function c3Enz(x,y,lab,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle='rgba(30,70,76,0.6)';ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-150,y-70,300,140,22);ctx.fill();ctx.stroke();ctx.restore();T2(lab,x,y+40,GOLD,22,700,'center',a)}
+/* 01 那颗糖：名牌 → 原路出门 → 加磷酸 → 再出门 */
+function c3A(){const h=pxHas,cur=c3Cur();
+ if(!h('n')){T2('雨还在下。白狐走过三张旧名牌。',960,330,BONE2,26,400);
+  [[560,'葡萄糖','Glc'],[960,'丙酮酸','Pyr'],[1360,'α-酮戊二酸','α-KG']].forEach((c,i)=>{ctx.save();ctx.fillStyle='rgba(12,30,34,0.92)';ctx.strokeStyle=i===0?GOLD:'rgba(191,181,162,0.4)';ctx.lineWidth=i===0?4:2;if(i===0&&!PXO.calm){ctx.shadowColor=GOLD;ctx.shadowBlur=18+10*Math.sin(PG.t*3)}ctx.beginPath();ctx.roundRect(c[0]-150,390,300,280,16);ctx.fill();ctx.stroke();ctx.restore();
+   if(i===0)glucose(c[0],470,0.6);T2(c[1],c[0],i===0?585:510,i===0?BONE:BONE2,34,700);T2(c[2],c[0],i===0?628:555,BONE2,22);
+   if(i===2){ctx.save();ctx.strokeStyle=RUST;ctx.lineWidth=3;ctx.strokeRect(c[0]-90,596,180,48);ctx.restore();T2('上次选走',c[0],620,RUST,26,700)}});return}
+ c3Bg('成熟红细胞 · 没有线粒体');c3Door(!h('c'));
+ if(h('a')){ctx.save();ctx.globalAlpha=0.45;ctx.strokeStyle=CY;ctx.setLineDash([8,10]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(940,540);ctx.lineTo(1415,540);ctx.stroke();ctx.restore()}
+ if(cur!=='a'&&cur!=='c'){const x=h('c')?pxl(1360,820,pxE('c',0.8)):h('a')&&!h('b')?pxl(1580,820,pxE('a',1.4)):820;glucose(x,540,0.8);
+  c3P(x+62,486,h('b')?pxE('b',0.5):0);T2(h('b')?'葡萄糖-6-磷酸':'葡萄糖',x,650,h('b')?GOLD:BONE,28,700,'center',h('b')?pxE('b',1.2):1)}
+ if(cur==='b')c3Atp(420,760,3,h('a')?pxE('a',0.6):1);else if(h('b'))c3Atp(420,760,2,1);
+ if(h('b')&&PG.t-PG.T.b<1.4)T2('己糖激酶',895,410,GOLD,28,700);
+ if(h('c'))T2('“门没换。换了的是这颗糖。”',960,330,GOLD,30,700,'center',pxE('c',0.8))}
+/* 02 再付一枚 */
+function c3B(){const a=pxHas('a'),b=pxHas('b');c3Bg('红细胞胞质 · 第 2–3 步');
+ c3Glu(C3Y,b?pxE('b',0.6):0,1,a?pxE('a',1.0):0,b?'果糖-1,6-二磷酸':a?'果糖-6-磷酸':'葡萄糖-6-磷酸');
+ if(a&&!b)T2('开链看：羰基从第 1 碳移到第 2 碳，第 1 碳空出羟基，能接磷酸了',960,690,CY,24,600,'center',pxE('a'));
+ c3Atp(300,760,b?2:3,a?pxE('a',0.6):0);
+ if(b&&PG.t-PG.T.b<2.8)T2('已投入 2 ATP',960,690,RED,32,700)}
+/* 03 一刀两断 */
+function c3C(){const a=pxHas('a'),q=pxHas('q'),b=pxHas('b'),cur=c3Cur();c3Bg('红细胞胞质 · 第 4–5 步');
+ if(!a){c3Glu(480,1,1,0,'果糖-1,6-二磷酸（6 个碳）');[885,995,1105].forEach(x=>{ctx.save();ctx.strokeStyle='rgba(191,181,162,0.25)';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(x,560);ctx.lineTo(x,400);ctx.stroke();ctx.restore()});return}
+ const e=pxE('a',1.0),e2=b?pxE('b',0.8):0;c3Split(e,e2);
+ const oa=q?1:0.8+0.2*Math.sin(PG.t*3);T2('=O',b?670:560,b?395:385-30*(1-e2),CY,26,700,'center',e*oa);T2('=O',1250,395,CY,26,700,'center',e*oa);
+ T2(q?(b?'3-磷酸甘油醛':'磷酸二羟丙酮'):'？',560,575,q?(b?GOLD:CY):BONE2,26,700,'center',e);T2(q?'3-磷酸甘油醛':'？',1360,575,q?GOLD:BONE2,26,700,'center',e);
+ if(cur==='q')c3Opt(['两份碳数不一样','一份没拿到磷酸','羰基的位置不一样']);
+ if(b)T2('两份 3-磷酸甘油醛：第二份先停在旁边，放大第一份',960,720,GOLD,28,700,'center',e2)}
+/* 04 第一份：载体与收款 */
+function c3D(){const h=pxHas,cur=c3Cur();c3Bg('红细胞胞质 · 第一份三碳糖 · 第 6–10 步');
+ CP('3-磷酸甘油醛（第二份）',1640,330,300,56,BONE2,null,0.6);
+ const nm=h('g')?'丙酮酸':h('f')?'磷酸烯醇式丙酮酸 PEP':h('e')?'2-磷酸甘油酸':h('c')?'3-磷酸甘油酸':h('b')?'1,3-二磷酸甘油酸':'3-磷酸甘油醛';CP(nm,560,560,380,96,h('g')?GRN:GOLD);
+ const ez=h('f')?'丙酮酸激酶':h('e')?'烯醇化酶':h('c')&&h('d')?'磷酸甘油酸变位酶':h('b')?'磷酸甘油酸激酶':'3-磷酸甘油醛脱氢酶';c3Enz(1000,560,ez);
+ if(h('a'))c3Nad(1000,400,h('b'),1);
+ if(h('d')&&cur!=='g')c3Atp(300,770,2,0.8);
+ const n=(h('c')?1:0)+(h('g')?1:0);for(let i=0;i<n;i++)pxCoinAt(1450+i*110,760,1);if(n)T2('新做的 ATP',1505,690,GOLD,22,700);
+ if(h('g'))T2('白狐：“丙酮酸，又见面了。”',960,330,GOLD,30,700,'center',pxE('g'))}
+/* 05 第二份停机 */
+function c3E(){const h=pxHas,cur=c3Cur();c3Bg('红细胞胞质 · 第二份为什么不动了？');c3Enz(1000,560,'3-磷酸甘油醛脱氢酶');
+ if(h('a'))CP('3-磷酸甘油醛（第二份）',1000,720,320,56,GOLD);
+ if(h('a')&&!h('d')){ctx.save();ctx.strokeStyle=CY;ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(1000,400,44,0,7);ctx.stroke();ctx.restore();T2('月牙空位',1000,330,CY,22,600)}
+ if(h('d'))c3Nad(1000,400,0,1);
+ if(cur==='a'){c3Nad(300,420,1,1);CP('丙酮酸',360,640,200,70,GRN)}
+ if(h('a')){ctx.save();ctx.fillStyle='rgba(30,70,76,0.5)';ctx.strokeStyle=GRN;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(1340,450,320,240,22);ctx.fill();ctx.stroke();ctx.restore();T2('乳酸脱氢酶',1500,720,GRN,22,700)}
+ if(h('b')){if(!h('d'))c3Nad(1450,520,!h('c'),1);CP(h('c')?'乳酸':'丙酮酸',1530,630,180,64,h('c')?BONE:GRN)}
+ if(cur==='c')c3Opt(['ATP','无机磷酸','空的 NAD⁺']);
+ if(h('e')){for(let i=0;i<4;i++)pxCoinAt(380+i*110,770,1);T2('两份共做出 4 枚 ATP',545,700,GOLD,24,700)}}
+/* 06 收工 */
+function c3F(){const a=pxHas('a'),b=pxHas('b');c3Bg('红细胞 · 收工结账');
+ ctx.save();ctx.strokeStyle='rgba(191,181,162,0.5)';ctx.lineWidth=2;ctx.strokeRect(910,380,380,280);ctx.restore();T2('收款盘',1100,360,BONE2,24);
+ if(a)[440,600].forEach(x=>pxCoinAt(x,490,1));
+ const an=b&&!PXO.calm?PG.t*4:0;ctx.save();ctx.strokeStyle=b?GRN:BONE2;ctx.lineWidth=6;ctx.beginPath();ctx.arc(1580,480,90,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(1580-Math.cos(an)*80,480-Math.sin(an)*80);ctx.lineTo(1580+Math.cos(an)*80,480+Math.sin(an)*80);ctx.stroke();ctx.restore();T2('膜泵（Na⁺/K⁺-ATP 酶）',1580,600,b?GRN:BONE2,22,700);
+ if(b){[1540,1640].forEach(x=>pxCoinAt(x,700,0.8));T2('糖给了我能量，做乳酸让我还能继续用糖。',960,330,GOLD,30,700,'center',pxE('b'))}}
+PXD[3]={k:'03',n:'红细胞夜班',p:'糖酵解',c:GOLD,hd:'第 3 章 · 那颗没被选中的葡萄糖',q:'第二份糖为什么不动了？',intro:'上次给氨基找去处时，桌上还剩一颗糖。今晚，轮到它了。',line:'糖给了我能量，做乳酸让我还能继续用糖。',bank:0,
+ nx:'第 4 章：八站钟楼 ▶',out:'第一幕结束。白狐叼起一张写着“乳酸”的旧车票，沿着血流去肝脏。第二幕《肝脏里的倒带为什么失灵》制作中。',
+ facts:['部位：成熟红细胞胞质；没有线粒体，ATP 全靠糖酵解','加了磷酸就出不去：葡萄糖-6-磷酸不能再经原来的葡萄糖转运蛋白离开','投入 2 ATP（己糖激酶、PFK-1）；产出 4 ATP（磷酸甘油酸激酶、丙酮酸激酶，各 ×2），净得 2','2 NADH 在乳酸脱氢酶处还原丙酮酸、换回 NAD⁺；乳酸这一步不额外合成 ATP'],
+ hud(){const l=PG.li,h=pxHas;if(l===0)return[];const paid=l===1?1+(h('b')?1:0):2;const got=l<3?0:l===3?(h('c')?1:0)+(h('g')?1:0):l===4?(h('e')?4:2):4;
+  const car=l<3?'—':l===3?(h('b')?'NADH':h('a')?'就位':'空'):l===4?(h('c')?'空载':'NADH'):'空载';const net=got-paid;
+  return[['投入 ATP',paid,RED],['产出 ATP',got,GOLD],['载体',car,CY],['净得',(net>0?'+':net<0?'−':'')+Math.abs(net),net>0?GRN:net<0?RED:BONE]]},
+ lv:[
+ {n:'01 那颗糖',in:'上次给氨基找去处时，桌上还剩一颗糖。今晚，轮到它了。',sum:'原路能出去；己糖激酶加上磷酸成葡萄糖-6-磷酸，同一扇门就不收了（第 1 步）。',d:c3A,
+  st:[
+  {id:'n',cap:'三张旧名牌。上次你从这里选走了 α-酮戊二酸。点亮剩下的那颗糖。',go:'点亮那颗糖',tg:[{id:'glc',t:'',x:560,y:530,w:300,h:280},{id:'pyr',t:'',x:960,y:530,w:300,h:280},{id:'akg',t:'',x:1360,y:530,w:300,h:280}],tap:'glc',
+   bad:{'>pyr':'丙酮酸今晚还会再见面，不过要等糖走完全程。先点那颗糖。','>akg':'α-酮戊二酸上次已经被选走了。今晚轮到另一张。'},ok:'第一幕《红细胞夜班》。“这间车间天天往外送氧，自己却没有线粒体。今晚的电要靠你了。”'},
+  {id:'a',cap:'白狐：“刚才从这里进来的。试试原路回去。”',go:'把糖送出门',it:[{id:'g',t:'葡萄糖',x:820,y:540,w:220}],tg:[{id:'door',t:'转运口',x:1450,y:540,w:120,h:210}],p:[['g','door']],ok:'门接住它，糖滑到另一侧：这扇门能双向运送游离葡萄糖。糖又被送回了胞内。'},
+  {id:'b',cap:'白狐：“把末端这颗亮点，拖到糖上。”',go:'把亮点交给糖',it:[{id:'p1',t:'P',sh:'round',c:RUST,x:480,y:760}],tg:[{id:'g6',t:'',x:882,y:486,w:96,h:96,sh:'round'}],p:[['p1','g6']],
+   rq:{q:'把 ATP 末端的磷酸交给葡萄糖的酶是？',o:['己糖激酶','磷酸果糖激酶-1','丙酮酸激酶'],a:0},ok:'己糖激酶合拢又松开：ATP 只剩两枚磷酸，成了 ADP。糖成了葡萄糖-6-磷酸。'},
+  {id:'c',cap:'白狐：“再试一次。”',go:'原路再送一次',it:[{id:'g2',t:'葡萄糖-6-磷酸',x:820,y:540,w:280}],tg:[{id:'door',t:'转运口',x:1450,y:540,w:120,h:210}],p:[['g2','door']],
+   ok:'门没换，换了的是这颗糖。加上磷酸后，它不能再搭原来的葡萄糖转运蛋白出去。第一枚 ATP 花在了把糖留下。'}]},
+ {n:'02 再付一枚',in:'第二笔钱，要等糖变个形才收。',sum:'磷酸葡萄糖异构酶 → 果糖-6-磷酸；PFK-1 再收 1 ATP → 果糖-1,6-二磷酸（第 2–3 步）。',d:c3B,
+  st:[
+  {id:'a',cap:'沿发光的短弧拨一下酶。',go:'让糖变形',tg:[{id:'iso',t:'磷酸葡萄糖异构酶',x:960,y:380,w:320,h:80}],tap:'iso',ok:'葡萄糖-6-磷酸变成果糖-6-磷酸。另一端现在可以接磷酸了。'},
+  {id:'b',cap:'把第二枚 ATP 的末端磷酸送到第 1 碳上。',go:'付第二枚 ATP',it:[{id:'p2',t:'P',sh:'round',c:RUST,x:360,y:760}],tg:[{id:'c1',t:'第 1 碳',x:630,y:520,w:96,h:96,sh:'round'},{id:'c6',t:'',x:1360,y:520,w:96,h:96,sh:'round',dim:1}],p:[['p2','c1']],
+   bad:{'p2>c6':'6 号碳已经挂着第一枚了。羰基挪走以后，空出来的是另一头。'},rq:{q:'糖酵解里收下第二枚 ATP、最关键的限速酶是？',o:['磷酸果糖激酶-1（PFK-1）','己糖激酶','醛缩酶'],a:0},ok:'PFK-1 收下第二枚：果糖-1,6-二磷酸，两端各一枚磷酸。'}]},
+ {n:'03 一刀两断',in:'明明都是三个碳，为什么只有一份能直接往下走？',sum:'醛缩酶切成磷酸二羟丙酮 + 3-磷酸甘油醛；磷酸丙糖异构酶把前者转成后者（第 4–5 步）。',d:c3C,
+  st:[
+  {id:'a',cap:'沿第 3、4 碳之间的缝划开：把刀拖到正中那道缝。',go:'一刀切成 3 + 3',it:[{id:'k',t:'醛缩酶 · 刀',sh:'tool',c:RUST,x:420,y:770}],
+   tg:[{id:'c2',t:'',x:885,y:480,w:80,h:180},{id:'c3',t:'',x:995,y:480,w:80,h:180},{id:'c4',t:'',x:1105,y:480,w:80,h:180}],p:[['k','c3']],
+   bad:{'>c2':'数一数：要切成 3 个碳 + 3 个碳。这一刀偏左了。','>c4':'数一数：要切成 3 个碳 + 3 个碳。这一刀偏右了。'},
+   rq:{q:'醛缩酶切开果糖-1,6-二磷酸，得到的两块各有几个碳？',o:['3 个和 3 个','2 个和 4 个','1 个和 5 个'],a:0},ok:'两边各 3 个碳、各 1 枚磷酸。名字先遮住，只看结构。'},
+  {id:'q',cap:'明明都是三个碳，为什么只有一份能直接接着往下走？',go:'找出不一样的地方',tg:c3OT(['o1','o2','o3']),tap:'o3',
+   bad:{'>o1':'数一数，一边几颗？两边都是三颗碳珠。','>o2':'两头的磷酸一起闪了一下：它们各有一枚。还有哪里不一样？'},ok:'照亮连到氧的线：一个在中间，一个在端头。弯的是磷酸二羟丙酮，直的是 3-磷酸甘油醛。'},
+  {id:'b',cap:'亲手转一下弯的那块。',go:'转化磷酸二羟丙酮',tg:[{id:'dh',t:'磷酸二羟丙酮',x:560,y:460,w:380,h:170},{id:'g3',t:'',x:1360,y:460,w:380,h:170}],tap:'dh',
+   bad:{'>g3':'这块已经是 3-磷酸甘油醛，能直接往下走。转弯的那块。'},ok:'磷酸丙糖异构酶把它转成 3-磷酸甘油醛。从这里起，每一步都要走两份。'}]},
+ {n:'04 第一份',in:'第一份跟着做。后面那份，要靠你自己想办法。',sum:'第 6–10 步：NAD⁺ 接走氢成 NADH；两次把磷酸交给 ADP，得到丙酮酸。',d:c3D,
+  st:[
+  {id:'a',cap:'先放空载体：把带月牙刻痕的 NAD⁺ 放进酶里。',go:'放入空载体',it:[{id:'nad',t:'NAD⁺',sh:'round',c:CY,x:300,y:770}],tg:[{id:'slot',t:'月牙空位',x:1000,y:400,w:96,h:96,sh:'round'}],p:[['nad','slot']],ok:'空载体就位。'},
+  {id:'b',cap:'再引入一枚游离的无机磷酸，合上酶。',go:'加 Pi，合上酶',it:[{id:'pi',t:'Pi',sh:'round',c:RUST,x:300,y:770}],tg:[{id:'enz',t:'',x:1000,y:560,w:300,h:140}],p:[['pi','enz']],
+   rq:{q:'糖酵解中唯一的氧化步骤由哪种酶催化？',o:['3-磷酸甘油醛脱氢酶','丙酮酸激酶','醛缩酶'],a:0},ok:'氧化和加磷酸连在一起：NAD⁺ 变成 NADH，出现 1,3-二磷酸甘油酸。这一步没再花 ATP。'},
+  {id:'c',cap:'把 ADP 靠近刚引入的那枚磷酸。',go:'ADP 接磷酸',it:[{id:'adp',t:'ADP',sh:'round',c:GOLD,x:300,y:770}],tg:[{id:'m',t:'',x:560,y:560,w:380,h:96}],p:[['adp','m']],ok:'磷酸甘油酸激酶：ADP 接到磷酸，第一枚 ATP 做出来了。留下 3-磷酸甘油酸。'},
+  {id:'d',cap:'再让一枚 ADP 去拿剩下的那枚磷酸试试。',go:'再试一次',it:[{id:'adp2',t:'ADP',sh:'round',c:GOLD,x:300,y:770}],tg:[{id:'m',t:'',x:560,y:560,w:380,h:96}],p:[['adp2','m']],ok:'拿不到。仅仅带着磷酸，还不足以在这里合成 ATP。ADP 先退到一边。'},
+  {id:'e',cap:'拨动变位酶。',go:'挪一挪磷酸',tg:[{id:'mut',t:'',x:1000,y:560,w:300,h:140}],tap:'mut',ok:'磷酸从第 3 碳换到第 2 碳：2-磷酸甘油酸。'},
+  {id:'f',cap:'沿箭头拉开烯醇化酶，带走一滴水。',go:'带走一滴水',it:[{id:'w',t:'H₂O',sh:'drop',x:720,y:470}],tg:[{id:'out',t:'出水口 →',x:1000,y:770,w:160,h:110}],p:[['w','out']],ok:'出现双键：磷酸烯醇式丙酮酸（PEP）。它的磷酸很容易交出去。'},
+  {id:'g',cap:'把刚才没能接到磷酸的 ADP 再送来。',go:'ADP 再来一次',it:[{id:'adp3',t:'ADP',sh:'round',c:GOLD,x:300,y:770}],tg:[{id:'m',t:'',x:560,y:560,w:380,h:96}],p:[['adp3','m']],
+   rq:{q:'PEP 把磷酸交给 ADP，催化这一步的酶是？',o:['丙酮酸激酶','磷酸甘油酸激酶','烯醇化酶'],a:0},ok:'这次交接成功，又得到一枚 ATP。白狐看着剩下的骨架：“丙酮酸，又见面了。”'}]},
+ {n:'05 第二份停机',in:'酶里留下一个月牙形的空位。',sum:'NAD⁺ 用完就停机；乳酸脱氢酶用 NADH 还原丙酮酸成乳酸，换回空的 NAD⁺。',d:c3E,
+  st:[
+  {id:'a',cap:'把第二份三碳糖推到同一道酶。',go:'推第二份进酶',it:[{id:'g32',t:'3-磷酸甘油醛',s2:'第二份',x:1600,y:340,w:280}],tg:[{id:'enz',t:'',x:1000,y:560,w:300,h:140}],p:[['g32','enz']],ok:'酶合不上：月牙空位空着。载体去哪了？'},
+  {id:'b',cap:'月牙刻痕还在，只是载体已经装满。场上只剩 NADH 和丙酮酸。',go:'找人接走 NADH',it:[{id:'nh',t:'NADH',sh:'round',c:CY,x:300,y:420},{id:'py',t:'丙酮酸',x:360,y:640,w:200}],
+   tg:[{id:'gs',t:'',x:1000,y:400,w:96,h:96,sh:'round'},{id:'ldh',t:'',x:1500,y:570,w:320,h:240}],p:[['nh','ldh'],['py','ldh']],pm:'✔ 交到乳酸脱氢酶，还差一件。',
+   bad:{'nh>gs':'硬塞回去，酶合不上。这里等的是空手的那位。谁能接走它手里的东西？','py>gs':'丙酮酸不进这道酶。它要和 NADH 一起去别处。'},
+   rq:{q:'红细胞里，NADH 靠哪种酶重新变回 NAD⁺？',o:['乳酸脱氢酶','3-磷酸甘油醛脱氢酶','丙酮酸激酶'],a:0},ok:'交接前停一拍。'},
+  {id:'c',cap:'交接之后，哪样东西会回来？',go:'猜猜谁回来',tg:c3OT(['oA','oP','oN']),tap:'oN',
+   bad:{'>oA':'刚才做 ATP 的那一步，是 ADP 来接磷酸。不在这里。','>oP':'看看丙酮酸：它身上还带着磷酸吗？没有。'},ok:'丙酮酸变成乳酸。月牙刻痕没变，载体又空了。'},
+  {id:'d',cap:'把它送回第二份糖那里。',go:'送回空载体',it:[{id:'nad2',t:'NAD⁺',sh:'round',c:CY,x:1450,y:520}],tg:[{id:'gs',t:'',x:1000,y:400,w:96,h:96,sh:'round',hid:1}],p:[['nad2','gs']],ok:'酶合上了，响起和第一份氧化时同一个音。'},
+  {id:'e',cap:'第二份照着第一份走完。',go:'走完第二份',btn:'第二份走完 ▶',ok:'第二份也做出 2 枚 ATP，丙酮酸再交给乳酸脱氢酶。两份共生成 2 NADH，又在做乳酸时用掉 2 NADH。'}]},
+ {n:'06 收工',in:'下一轮还能开工吗？',sum:'总产 4，补回开工的 2，净得 2 交给膜泵。',d:c3F,
+  st:[
+  {id:'a',cap:'先划两枚回开工库存，补上开头花掉的两枚。',go:'补回开工库存',it:c3Coins([[1010,450],[1190,450],[1010,580],[1190,580]]),n:2,
+   tg:[{id:'stock',t:'开工库存',x:520,y:490,w:420,h:240,sn:[[440,490],[600,490]]}],p:[['c1','stock'],['c2','stock'],['c3','stock'],['c4','stock']],pm:'✔ 补回一枚，还要一枚。',ok:'开工库存补齐了，下一颗糖还能开工。'},
+  {id:'b',cap:'把净得的两枚交给膜泵。',go:'交给膜泵',it:c3Coins([[1010,520],[1190,520]]),tg:[{id:'pump',t:'',x:1580,y:480,w:220,h:220,sn:[[1540,700],[1640,700]]},{id:'stock',t:'',x:520,y:490,w:420,h:240,dim:1}],p:[['c1','pump'],['c2','pump']],
+   bad:{'>stock':'库存已经补齐了。剩下这两枚是净得的。'},pm:'✔ 交了一枚。',
+   rq:{q:'1 分子葡萄糖经糖酵解生成乳酸，净得几个 ATP？',o:['2 个','4 个','0 个'],a:0},ok:'膜泵重新转动。总产 4，补回 2，净得 2。'}]}
+ ]};
+/* ===== 第 4 章 · 八站钟楼（三羧酸循环） ===== */
+const C4N=['柠檬酸','异柠檬酸','α-酮戊二酸','琥珀酰CoA','琥珀酸','延胡索酸','苹果酸','草酰乙酸'],C4C=[6,6,5,4,4,4,4,4],C4X=1060,C4Y=545,C4R=220;
+function c4P(k,r){const a=(-90+(k-1)*45)*Math.PI/180,R=r||C4R;return[Math.round(C4X+Math.cos(a)*R),Math.round(C4Y+Math.sin(a)*R)]}
+function c4T(id,k,t,extra){const p=c4P(k);return Object.assign({id:id,t:t,x:p[0],y:p[1],w:110,h:110,sh:'round'},extra||{})}
+function c4Lit(){const l=PG.li,h=pxHas;return l===0?0:l===1?(h('a')?1:0):l===2?1+(h('a')?1:0):l===3?2+(h('a')?1:0)+(h('b')?1:0):l===4?4+(h('a')?1:0)+(h('b')?1:0):6+(h('a')?1:0)+(h('b')?1:0)}
+function c4Bell(){[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,0.6,'sine',0.07),200+i*260))}
+function c4Clock(n,dim,hideCenter){ctx.save();ctx.globalAlpha=dim?0.35:1;ctx.strokeStyle='rgba(95,208,255,0.3)';ctx.lineWidth=8;ctx.beginPath();ctx.arc(C4X,C4Y,C4R,0,7);ctx.stroke();
+ if(n>0){ctx.strokeStyle=GOLD;ctx.shadowColor=GOLD;ctx.shadowBlur=12;ctx.beginPath();if(n>=8)ctx.arc(C4X,C4Y,C4R,0,7);else ctx.arc(C4X,C4Y,C4R,-Math.PI/2,-Math.PI/2+(n-1)*Math.PI/4+0.001);ctx.stroke()}ctx.restore();
+ for(let k=1;k<=8;k++){const p=c4P(k),q=c4P(k,C4R+(k===3||k===7?128:88)),on=k<=n;ctx.save();ctx.globalAlpha=dim?0.35:1;ctx.fillStyle=on?GOLD:'rgba(20,40,44,0.95)';ctx.strokeStyle=on?GOLD:'rgba(95,208,255,0.5)';ctx.lineWidth=3;if(on){ctx.shadowColor=GOLD;ctx.shadowBlur=20}ctx.beginPath();ctx.arc(p[0],p[1],34,0,7);ctx.fill();ctx.stroke();ctx.restore();
+  T2(String(k),p[0],p[1]+1,on?'#3a2408':BONE2,28,700,'center',dim?0.35:1);T2(C4N[k-1],q[0],q[1],on?BONE:BONE2,22,on?700:400,'center',dim?0.3:(on?1:0.6))}
+ if(hideCenter)return;const name=n===0?'草酰乙酸':C4N[n-1],c=n===0?4:C4C[n-1];T2(name,C4X,C4Y-40,BONE,36,700,'center',dim?0.35:1);
+ for(let i=0;i<c;i++){ctx.save();ctx.globalAlpha=dim?0.35:1;ctx.fillStyle=i>=c-2&&n===1?GOLD:'rgba(244,238,226,0.95)';ctx.beginPath();ctx.arc(C4X-(c-1)*20+i*40,C4Y+30,15,0,7);ctx.fill();ctx.restore()}
+ T2(c+' 个碳',C4X,C4Y+72,BONE2,22,400,'center',dim?0.35:1)}
+function c4Puff(t,lab,col,x,y){if(t<=0||t>=1)return;T2(lab,pxl(C4X,x,t),pxl(C4Y,y,t),col,30,700,'center',1-t*0.5)}
+function c4Ledger(){ctx.save();ctx.fillStyle='rgba(6,16,18,0.85)';ctx.fillRect(110,250,470,96);ctx.strokeStyle='rgba(191,181,162,0.4)';ctx.strokeRect(110,250,470,96);ctx.restore();T2('门外账本（不算进圈）',130,276,BONE2,22,400,'left');T2('CO₂ ×1 · NADH ×1',130,318,BONE,28,700,'left')}
+function c4L0(){const d=pxHas('a'),e=pxE('a',1.6);BOX(700,250,1120,600,CY,'线粒体');c4Clock(0,1,1);
+ ctx.save();ctx.fillStyle='#21323a';ctx.fillRect(650,450,100,220);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(650,450,100,220);ctx.restore();T2('门',700,430,BONE2,24);
+ if(d){ctx.save();ctx.globalAlpha=e;c4Ledger();ctx.restore();CP('乙酰CoA',pxl(700,1060,e),545,220,70,GOLD,'2 个碳 ●●',e);c4Puff(e,'CO₂',BONE2,340,300);c4Puff(e,'NADH',CY,460,300);T2('圈内计数器：归零',1060,640,BONE2,24,400,'center',e)}}
+function c4L1(){const a=pxHas('a'),e=pxE('a',1.0);c4Clock(c4Lit(),0,0);if(!a){[0,1].forEach(i=>{ctx.save();ctx.strokeStyle=GOLD;ctx.setLineDash([5,5]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(C4X+60+i*40,C4Y+30,15,0,7);ctx.stroke();ctx.restore()});T2('两个空位',C4X+80,C4Y+5,GOLD,20,600)}else{T2('CoA-SH 离开',pxl(C4X,520,e),pxl(C4Y,330,e),BONE2,26,600,'center',1-e*0.6)}}
+function c4L2(){c4Clock(c4Lit(),0,0)}
+function c4L3(){c4Clock(c4Lit(),0,0);c4Puff(pxE('a',1.2),'CO₂ ↑',BONE2,1500,280);c4Puff(pxE('b',1.2),'CO₂ ↑',BONE2,1500,280)}
+function c4L4(){c4Clock(c4Lit(),0,0);if(pxHas('b')){const e=pxE('b',1.0);ctx.save();ctx.globalAlpha=e;ctx.fillStyle=RUST;ctx.fillRect(130,270,300,70);ctx.restore();T2('第 2 章票根 · 延胡索酸',280,305,'#fff',22,700,'center',e);ctx.save();ctx.translate(420,350);ctx.rotate(-0.2);ctx.globalAlpha=e;ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.strokeRect(-70,-24,140,48);ctx.fillStyle=GOLD;ctx.font='700 28px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('见过你',0,2);ctx.restore()}}
+function c4L5(){const n=c4Lit(),c=pxHas('c');c4Clock(n,0,PG.si===2||c);
+ if(c){const e=pxE('c',1.6);T2('草酰乙酸 · 回到起点',C4X,C4Y,GOLD,34,700,'center',e);CP('第 2 份乙酰基',pxl(-160,340,e),560,250,70,GOLD,'●● 滑到门口',e);T2('钟声再次响起',C4X,C4Y+60,BONE,28,600,'center',pxE('c',2.4))}}
+PXD[4]={k:'04',n:'八站钟楼',p:'三羧酸循环',c:CY,hd:'第 4 章 · 八站钟楼',q:'走到终点，为什么还要回去？',intro:'钟只响了一次。修好它的办法，就是让它自己再响一次。',line:'草酰乙酸又生成了，下一份乙酰基才能接上。',bank:1,
+ out:'钟声又响了。回古堡地图看看：四间屋子是怎么连在一起的。',
+ facts:['部位：线粒体；琥珀酸脱氢酶在内膜上','一圈：3 NADH、1 FADH₂、1 GTP、2 CO₂，约 10 个 ATP','两次脱羧：异柠檬酸 → α-酮戊二酸 → 琥珀酰CoA','关键酶：柠檬酸合酶、异柠檬酸脱氢酶、α-酮戊二酸脱氢酶复合体'],
+ hud(){const n=c4Lit(),N=(n>=3)+(n>=4)+(n>=8);return[['亮站',n+'/8',GOLD],['NADH',N,CY],['FADH₂',+(n>=6),GRN],['GTP',+(n>=5),GOLD],['CO₂',(n>=3)+(n>=4),BONE]]},
+ lv:[
+ {n:'门外换票',in:'钟只响了一次。修好它的办法，就是让它自己再响一次。',sum:'丙酮酸氧化脱羧 → 乙酰CoA + CO₂ + NADH（门外账本，不算进圈）。',fx:()=>setTimeout(()=>tone(784,0.9,'sine',0.06),300),d:c4L0,
+  st:[{id:'a',cap:'门外先换票：选一份丙酮酸，送进线粒体的门。',go:'丙酮酸进门',it:[{id:'py',t:'丙酮酸',s2:'3 个碳',w:250,c:GOLD,x:360,y:520},{id:'la',t:'乳酸',s2:'3 个碳',w:250,x:360,y:720}],
+   tg:[{id:'door',t:'',x:700,y:560,w:110,h:220,hid:1}],p:[['py','door']],bad:{la:'乳酸要先变回丙酮酸，才能进门。'},
+   rq:{q:'丙酮酸变成乙酰CoA 时，放出了什么？',o:['CO₂ 和 NADH','ATP 和 H₂O','NH₃ 和 FADH₂'],a:0},ok:'丙酮酸脱氢酶复合体做氧化脱羧：生成乙酰CoA、CO₂ 和 NADH。CO₂ 和 NADH 记在门外账本上，圈内计数器归零。'}]},
+ {n:'01 对上齿轮',in:'两个碳，要找一个四碳的伙伴。',sum:'乙酰CoA（2C）+ 草酰乙酸（4C）→ 柠檬酸（6C），柠檬酸合酶。',d:c4L1,
+  st:[{id:'a',cap:'把乙酰CoA 带来的 2 碳乙酰基，嵌进圈心草酰乙酸旁边的两个空位。',go:'接上两碳',it:[{id:'ac',t:'乙酰基 ●●',s2:'乙酰CoA 带来的 2 碳',w:280,c:GOLD,x:360,y:560}],
+   tg:[{id:'oaa',t:'',x:C4X,y:C4Y+10,w:320,h:150,hid:1},c4T('s5',5,'',{hid:1})],p:[['ac','oaa']],bad:{'ac>s5':'乙酰基只和四碳的草酰乙酸缩合。嵌到圈心那两个空位。'},
+   rq:{q:'柠檬酸有几个碳？',o:['6 个','4 个','2 个'],a:0},ok:'第 1 站亮了：2 碳 + 4 碳 = 六碳柠檬酸（柠檬酸合酶），辅酶 A 离开。到这里才算进圈。'}]},
+ {n:'02 换形不减',in:'先变形，再减碳。',sum:'柠檬酸 → 异柠檬酸（顺乌头酸酶），碳数不变。',d:c4L2,
+  st:[{id:'a',cap:'拨动第 2 站的指针，把柠檬酸变成异柠檬酸。',go:'换形不减碳',tg:[c4T('ptr',2,'拨指针'),{id:'bd',t:'',x:C4X,y:C4Y+30,w:300,h:70,hid:1}],tap:'ptr',bad:{'>bd':'先变形，再减碳。这一站碳珠一颗都不少。'},ok:'柠檬酸变成了异柠檬酸（顺乌头酸酶），碳珠还是 6 颗。'}]},
+ {n:'03 响两声',in:'每响一次，放走一个碳。',sum:'两次氧化脱羧：各放 1 CO₂、收 1 NADH，碳 6 → 5 → 4。',d:c4L3,
+  st:[
+  {id:'a',cap:'依次拉第 3、4 站的铃，先拉第 3 站。',go:'先响第 3 站',tg:[c4T('b3',3,'第 3 站的铃'),c4T('b4',4,'第 4 站的铃')],tap:'b3',bad:{'>b4':'按顺序来，先拉第 3 站的铃。'},
+   rq:{q:'异柠檬酸脱氢以后，变成几个碳的 α-酮戊二酸？',o:['5 个','6 个','4 个'],a:0},ok:'异柠檬酸 → α-酮戊二酸：放走一个 CO₂，收一枚 NADH。碳从 6 个变成 5 个。'},
+  {id:'b',cap:'再拉第 4 站的铃。',go:'再响第 4 站',tg:[c4T('b4',4,'第 4 站的铃')],tap:'b4',ok:'α-酮戊二酸 → 琥珀酰CoA：又放走一个 CO₂，收一枚 NADH。碳从 5 个变成 4 个。'}]},
+ {n:'04 分拣奖励',in:'后半圈不再减碳，改发奖励。',sum:'琥珀酰CoA → 琥珀酸收 1 GTP；琥珀酸脱氢酶（内膜）把 FAD 变成 FADH₂。',d:c4L4,
+  st:[
+  {id:'a',cap:'第 5 站：点一下，收一枚 GTP。',go:'收 GTP',tg:[c4T('b5',5,'收 GTP')],tap:'b5',ok:'琥珀酰CoA → 琥珀酸：收一枚 GTP，这是底物水平磷酸化。'},
+  {id:'b',cap:'第 6 站在线粒体内膜上。派一辆空车到内膜齿轮。',go:'第 6 站派车',it:[{id:'fad',t:'FAD',s2:'空车',w:200,c:GRN,x:360,y:520},{id:'nad',t:'NAD⁺',s2:'空车',w:200,c:CY,x:360,y:720}],
+   tg:[c4T('b6',6,'内膜齿轮')],p:[['fad','b6']],bad:{nad:'第 6 站在线粒体内膜上，只收 FAD。'},
+   rq:{q:'三羧酸循环里，唯一结合在线粒体内膜上的酶是？',o:['琥珀酸脱氢酶','柠檬酸合酶','苹果酸脱氢酶'],a:0},ok:'琥珀酸脱氢酶把 FAD 还原成 FADH₂，生成延胡索酸。第 2 章那张橙色票根，盖上了「见过你」。'}]},
+ {n:'05 合上缺口',in:'走到终点，为什么还要回去？',sum:'延胡索酸加水 → 苹果酸 → 草酰乙酸（+1 NADH），草酰乙酸再生。',d:c4L5,
+  st:[
+  {id:'a',cap:'第 7 站：拖水滴过去，加水。',go:'加水',it:[{id:'w',t:'H₂O',sh:'drop',x:360,y:560}],tg:[c4T('b7',7,'第 7 站')],p:[['w','b7']],ok:'延胡索酸加水，生成苹果酸（延胡索酸酶）。'},
+  {id:'b',cap:'第 8 站：取出最后一枚 NADH。',go:'取出最后一枚 NADH',tg:[c4T('b8',8,'取出 NADH')],tap:'b8',ok:'苹果酸脱氢，取出最后一枚 NADH，四碳分子变回了草酰乙酸。'},
+  {id:'c',cap:'把再生的草酰乙酸扣回起点，也就是第 1 站。',go:'扣回起点',it:[{id:'oa',t:'草酰乙酸 ●●●●',w:300,c:CY,x:C4X,y:C4Y+20}],tg:[c4T('st',1,'起点',{w:120,h:120})],p:[['oa','st']],fx:c4Bell,
+   rq:{q:'如果草酰乙酸不能再生，会怎样？',o:['下一份乙酰基接不上，循环停下','多产生 ATP','乙酰基直接变成 CO₂'],a:0},ok:'草酰乙酸再生了。第 2 份乙酰基滑到门口，钟声再次响起。'}]}
+ ]};
+/* ===== 第 2 幕 · 转氨基（画面 → 自己做，卡住 5 秒可看手指提示 → 复习卡 → 选择题） ===== */
+function c1Am(id,cx,cy,k){const n=CH[id].length;return[cx+(n-3)/2*DX*k,cy-(DY/2+SL)*k]}
+function c1Cx(id,X,k){const n=CH[id].length;return X-(n-3)/2*DX*k}
+function c1Cur(){const s=PG.done?null:pxS();return s?s.id:''}
+function c1Mol(id,slot,cx,cy,k,noG){const m=mol(id,slot,cx,cy,k);drawBase(m);if(!noG){const s=sa(m);item(slot,s.x,s.y,s.sx,s.sy,k)}return m}
+function c1G(x,y,k){item('NH2',x,y+1,x,y,k||1)}
+/* 名牌：旧名划掉 → 翻牌 → 新名金色放大闪一下；下面留“旧 → 新” */
+function c1Nm(id,slot,cx,y,old,u){const v=NM[id][slot];
+ if(!old||u==null||u<0){T2(v[0],cx,y,BONE,36,700);T2(v[1],cx,y+34,BONE2,22,400);return}
+ const o=NM[id][old];
+ if(u<0.9&&!PXO.calm){const st=px01(u/0.45),fl=px01((u-0.45)/0.45),f1=fl<0.5,sy=f1?1-fl*2:(fl-0.5)*2,w=o[0].length*36;
+  ctx.save();ctx.translate(cx,y);ctx.scale(1,Math.max(0.03,sy));T2((f1?o:v)[0],0,0,f1?BONE2:GOLD,36,700);ctx.restore();
+  if(f1){ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-w/2+w*st,y);ctx.stroke();ctx.restore()}
+  T2((f1?o:v)[1],cx,y+34,BONE2,22,400);return}
+ const g=PXO.calm?1:px01((u-0.9)/1.8),pu=PXO.calm?1:1+0.2*Math.sin(px01((u-0.9)/0.6)*Math.PI);
+ ctx.save();ctx.translate(cx,y);ctx.scale(pu,pu);ctx.shadowColor=GOLD;ctx.shadowBlur=30*(1-g);T2(v[0],0,0,g<1?GOLD:BONE,36,700);ctx.restore();T2(v[1],cx,y+34,BONE2,22,400);
+ T2(o[0]+' → '+v[0],cx,y+64,u<3.2?GOLD:BONE2,22,u<3.2?700:400)}
+/* D 交出氨基、A 接住氨基：{id, x=氨基所在的横坐标, y=分子中心, k} */
+function c1Swap(D,A,sid,ny){const has=pxHas(sid),e=has?pxE(sid,0.35):0,t0=PG.T[sid],live=c1Cur()===sid&&!has;
+ const dcx=c1Cx(D.id,D.x,D.k),acx=c1Cx(A.id,A.x,A.k),dp=c1Am(D.id,dcx,D.y,D.k),ap=c1Am(A.id,acx,A.y,A.k);
+ c1Mol(D.id,has?'O':'NH2',dcx,D.y,D.k,live);c1Mol(A.id,has&&e>=1?'NH2':'O',acx,A.y,A.k,false);
+ if(has&&e<1)c1G(ap[0],pxl(ap[1]-110,ap[1],e),Math.max(D.k,A.k));
+ c1Nm(D.id,has?'O':'NH2',dcx,ny,has?'NH2':null,has?PG.t-t0:null);c1Nm(A.id,has&&e>=1?'NH2':'O',acx,ny,has?'O':null,has?PG.t-t0-0.45:null)}
+function c1Alarm(){[0,380,760].forEach(d=>setTimeout(()=>{tone(880,0.15,'square',0.05);setTimeout(()=>tone(620,0.15,'square',0.05),170)},d))}
+/* 01 直接拆 */
+function c1L0(){BOX(100,250,1720,600,TEAL,'细胞内');const has=pxHas('a'),cur=c1Cur(),k=1.0,cx=c1Cx('C4',900,k),Y=560,ap=c1Am('C4',cx,Y,k);
+ const e=has?PG.t-PG.T.a:9,out=has&&e<3.6,back=e>=3?pxez((e-3)/0.6):1,fx=1460,fy=430;
+ c1Mol('C4','NH2',cx,Y,k,(cur==='a'&&!has)||out);
+ if(out){if(e<3){const sh=PXO.calm?0:Math.sin(PG.t*40)*6;item('NH3',fx+sh,fy+1,fx+sh,fy,1);ctx.save();ctx.globalAlpha=0.16*(0.5+0.5*Math.sin(PG.t*12));ctx.fillStyle=RED;ctx.fillRect(100,250,1720,600);ctx.restore();T2('⚠ 警报：氨有毒，不能直接拆！',960,330,RED,44,700)}
+  else c1G(pxl(fx,ap[0],back),pxl(fy,ap[1],back),k)}
+ c1Nm('C4','NH2',cx,Y+105,null,null);if(!out&&!(cur==='a'&&PG.drag))T2('← 氨基 –NH₂',ap[0]+80,ap[1],RUST,26,600,'left')}
+/* 02 找接收者：先丙氨酸，再天冬氨酸 */
+function c1Card(x,al,w){w=w||300;ctx.save();ctx.fillStyle='rgba(12,30,34,0.9)';ctx.strokeStyle='rgba(191,181,162,'+(al||0.45)+')';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,300,w,410,16);ctx.fill();ctx.stroke();ctx.restore()}
+function c1L1(){BOX(100,250,1720,600,TEAL,'细胞内 · 谁能接住氨基？');const B=c1Cur()==='b'||pxHas('b'),sid=B?'b':'a';
+ c1Card(790);glucose(790,480,0.8);T2('葡萄糖',790,650,BONE,36,700);T2('Glc',790,684,BONE2,22);
+ c1Card(1110);T2('CH₃–CO–S–CoA',1110,500,BONE,26,500);T2('乙酰 CoA',1110,650,BONE,36,700);T2('Ac-CoA',1110,684,BONE2,22);
+ c1Card(1550,0.8,500);if(!pxHas(sid)){ctx.save();ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(1646,402,44+(PXO.calm?0:3*Math.sin(PG.t*4)),0,7);ctx.stroke();ctx.restore();T2('空位',1646,338,GOLD,22,600)}
+ c1Swap({id:B?'C4':'C3',x:380,y:540,k:0.9},{id:'C5',x:1646,y:540,k:0.8},sid,650)}
+const c1T1=()=>[{id:'glc',t:'',x:790,y:530,w:300,h:460,hid:1},{id:'aco',t:'',x:1110,y:530,w:300,h:460,hid:1},{id:'akg',t:'',x:1550,y:530,w:500,h:460,hid:1}];
+const c1B1={'>glc':'葡萄糖上没有能接氨基的空位。','>aco':'乙酰 CoA 不接氨基。找那个带空位的分子。'};
+/* 03 倒过来 */
+function c1L2(){BOX(100,250,1720,600,TEAL,'细胞内 · 倒过来走一次');const has=pxHas('a'),e=has?pxE('a',1.0):0;
+ AR(760,440,1090,440,BONE2,1);AR(1090,485,760,485,has?GOLD:BONE2,1);T2('转氨酶',925,402,BONE2,24,600);
+ c1Swap({id:'C5',x:1420,y:550,k:0.9},{id:'C3',x:520,y:550,k:0.9},'a',650);if(has&&e>=1)T2('正着能走，倒着也能走：可逆',925,545,GOLD,28,700)}
+/* 04 搬运工 PLP */
+function c1Plp(x,y,hold){ctx.save();ctx.strokeStyle=CY;ctx.lineWidth=6;ctx.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,px=x+Math.cos(a)*62,py=y+Math.sin(a)*62;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-62);ctx.lineTo(x,y-112);ctx.stroke();ctx.fillStyle='#0a1d20';ctx.beginPath();ctx.arc(x,y+62,18,0,7);ctx.fill();ctx.restore();
+ T2('N',x,y+63,CY,28,700);T2(hold?'CH₂':'CHO',x,y-134,hold?BONE:CY,28,700);T2(hold?'PMP':'PLP',x,y+120,GOLD,36,700);T2(hold?'磷酸吡哆胺':'磷酸吡哆醛（维生素 B₆）',x,y+156,BONE2,22,400)}
+function c1L3(){BOX(100,250,1720,600,CY,'放大：转氨酶内部');const a=pxHas('a'),b=pxHas('b'),cur=c1Cur(),ea=a?pxE('a',0.35):0,eb=b?pxE('b',0.35):0,H=[960,276];
+ const ka=0.85,kb=0.8,acx=c1Cx('C3',380,ka),bcx=c1Cx('C5',1600,kb),ap=c1Am('C3',acx,590,ka),bp=c1Am('C5',bcx,590,kb);
+ c1Mol('C3',a?'O':'NH2',acx,590,ka,cur==='a'&&!a);c1Nm('C3',a?'O':'NH2',acx,660,a?'NH2':null,a?PG.t-PG.T.a:null);
+ c1Plp(960,460,a&&ea>=1&&!b);
+ if(a&&ea<1)c1G(H[0],pxl(H[1]+154,H[1],ea),0.9);
+ if(a&&ea>=1&&!b&&cur!=='b')c1G(H[0],H[1],0.9);
+ if(b&&eb<1)c1G(bp[0],pxl(bp[1]-110,bp[1],eb),0.9);
+ c1Mol('C5',b&&eb>=1?'NH2':'O',bcx,590,kb,false);c1Nm('C5',b&&eb>=1?'NH2':'O',bcx,660,b?'O':null,b?PG.t-PG.T.b-0.45:null)}
+/* 05 两种转氨酶 */
+function c1Liver(x,y){ctx.save();ctx.fillStyle='#7a3b2a';ctx.beginPath();ctx.ellipse(x,y,170,105,-0.15,0,7);ctx.fill();ctx.fillStyle='#8e4a35';ctx.beginPath();ctx.ellipse(x+70,y+10,90,70,0.2,0,7);ctx.fill();ctx.restore();T2('肝',x,y+150,BONE,36,700)}
+function c1Heart(x,y){ctx.save();ctx.fillStyle='#a3262a';ctx.beginPath();ctx.moveTo(x,y+110);ctx.bezierCurveTo(x-180,y-10,x-110,y-130,x,y-50);ctx.bezierCurveTo(x+110,y-130,x+180,y-10,x,y+110);ctx.fill();ctx.restore();T2('心',x,y+150,BONE,36,700)}
+function c1Tag(t,x,y,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(20,50,54,0.95)';ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-80,y-30,160,60,12);ctx.fill();ctx.stroke();ctx.restore();T2(t,x,y+1,GOLD,30,700,'center',a)}
+function c1L4(){BOX(100,250,1720,600,TEAL,'两种转氨酶：各在哪里最多？');c1Liver(700,450);c1Heart(1220,450);
+ if(pxHas('a'))c1Tag('ALT',700,440,pxE('a',0.5));if(pxHas('b'))c1Tag('AST',1220,440,pxE('b',0.5))}
+const c1Q=(q,o,h,x)=>Object.assign({q:q,o:o,h:h},x||{});
+const c1Org=()=>[{id:'liv',t:'',x:700,y:450,w:360,h:240},{id:'hrt',t:'',x:1220,y:450,w:340,h:240}];
+PXD[1]={k:'01',n:'转氨基',p:'氨基酸代谢 · 第 2 幕',c:RUST,hd:'转氨基',q:'氨基怎样安全地拿下来？',intro:'要分解氨基酸，先拿掉氨基。可是能直接拆吗？',line:'转氨只是换手：氨基交给 α-酮戊二酸，汇集到谷氨酸。',bank:3,four:1,
+ out:'下一幕《氧化脱氨基》制作中：氨基都汇集到了谷氨酸，然后呢？',ext:['旧版剧情：雨夜追踪',()=>{CHAP=1;free=0;freeT=0;go('open')}],
+ facts:['转氨基：氨基交给 α-酮酸（最常见的是 α-酮戊二酸），不产生游离氨','丙氨酸 ⇄ 丙酮酸，天冬氨酸 ⇄ 草酰乙酸，α-酮戊二酸 ⇄ 谷氨酸','反应可逆，反向就是合成非必需氨基酸','辅酶：磷酸吡哆醛（PLP，维生素 B₆），在 PLP ⇄ PMP 之间往返，自身不消耗','ALT 在肝最多，AST 在心最多；血清 ALT 升高提示肝细胞损伤'],
+ hud(){const a=PG.li===0&&pxHas('a')&&PG.t-PG.T.a<3.2;return[['游离氨 NH₃',a?'超标':'0',a?RED:GRN]]},
+ lv:[
+ {n:'01 直接拆',in:'要分解氨基酸，先拿掉氨基。可是能直接拆吗？',sum:'游离氨有毒：氨基不能直接从氨基酸上拆下来。',d:c1L0,
+  st:[{id:'a',cap:'把氨基直接拖下来试试。',go:'直接拆氨基',it:[{id:'g',t:'–NH₂',sh:'nh',x:900,y:395}],tg:[{id:'out',t:'拖到这里：直接拆下来',x:1460,y:430,w:300,h:200}],p:[['g','out']],vanish:1,dh:4.2,fx:c1Alarm,cw:4.0,
+   ok:'氨基一离开分子，就成了游离氨 NH₃，读数立刻超标。3 秒后氨基被放回原处。',
+   rv:['氨基一离开分子，就成了【游离氨 NH₃】，读数立刻超标','【氨有毒】：氨基不能直接拆，得先交给别的分子'],mm:'一拆就报警。下一间去找能【接住氨基】的分子。',
+   qz:[c1Q('刚才读数为什么报警？',['游离氨有毒，不能随便放出','氨基酸被破坏了','能量不够','酶不够'],'看右上角：氨基一离开，游离氨读数就变红了。')]}]},
+ {n:'02 找接收者',in:'氨基不能裸奔，得有一个分子接住它。',sum:'α-酮戊二酸接住氨基成谷氨酸；丙氨酸 → 丙酮酸，天冬氨酸 → 草酰乙酸。',d:c1L1,
+  st:[{id:'a',cap:'把丙氨酸的氨基，交给能接住它的那个分子。',go:'找接收者',it:[{id:'g',t:'–NH₂',sh:'nh',x:380,y:392}],tg:c1T1(),p:[['g','akg']],bad:c1B1,vanish:1,dh:3.6,
+   ok:'丙氨酸把氨基交给 α-酮戊二酸：丙氨酸 → 丙酮酸，α-酮戊二酸 → 谷氨酸。游离氨一直是 0。',
+   rv:['【丙氨酸】把氨基交给【α-酮戊二酸】','丙氨酸 → 【丙酮酸】  α-酮戊二酸 → 【谷氨酸】','游离氨始终是 0：转氨基【不产生游离氨】'],mm:'丙【氨】酸丢了氨基，就成了丙【酮】酸：“氨”换成“酮”。',
+   qz:[c1Q('丙氨酸转氨后生成什么？',['丙酮酸','草酰乙酸','乳酸','α-酮戊二酸'],'看左边的名牌：丙氨酸交出氨基后变成了丙酮酸。')]},
+   {id:'b',cap:'换一个：把天冬氨酸的氨基交出去。',go:'再找一次接收者',it:[{id:'g2',t:'–NH₂',sh:'nh',x:380,y:392}],tg:c1T1(),p:[['g2','akg']],bad:c1B1,vanish:1,dh:3.6,
+   ok:'天冬氨酸把氨基交给 α-酮戊二酸：天冬氨酸 → 草酰乙酸，α-酮戊二酸 → 谷氨酸。',
+   rv:['【天冬氨酸】把氨基交给【α-酮戊二酸】','天冬氨酸 → 【草酰乙酸】  α-酮戊二酸 → 【谷氨酸】','接住氨基的总是 α-酮戊二酸，所以氨基都汇集到【谷氨酸】'],mm:'三对要记牢：丙氨酸⇄【丙酮酸】，天冬氨酸⇄【草酰乙酸】，谷氨酸⇄【α-酮戊二酸】',
+   qz:[c1Q('转氨基反应中，最常见的氨基接受体是？',['α-酮戊二酸','葡萄糖','乙酰 CoA','尿素'],'三张卡里，只有 α-酮戊二酸有一个能接氨基的空位。'),
+    c1Q('天冬氨酸转氨后生成什么？',['草酰乙酸','丙酮酸','延胡索酸','苹果酸'],'看左边的名牌：天冬氨酸交出氨基后成了草酰乙酸。'),
+    c1Q('转氨基后，游离氨增加了吗？',['没有，氨基只是换了载体','增加了','减少了','变成了尿素'],'看右上角：游离氨从头到尾都是 0。')]}]},
+ {n:'03 倒过来',in:'换完手的两个分子，能不能换回去？',sum:'转氨基可逆；反方向就是在合成非必需氨基酸。',d:c1L2,
+  st:[{id:'a',cap:'把谷氨酸的氨基交回给丙酮酸。',go:'倒着做一次',it:[{id:'g',t:'–NH₂',sh:'nh',x:1420,y:402}],tg:[{id:'pyr',t:'丙酮酸',x:520,y:480,w:400,h:280}],p:[['g','pyr']],vanish:1,dh:3.4,
+   ok:'氨基从谷氨酸回到丙酮酸：又变回丙氨酸和 α-酮戊二酸。',
+   rv:['氨基从谷氨酸回到丙酮酸：又变回【丙氨酸】和【α-酮戊二酸】','转氨基反应【可逆】','反方向就是在合成【非必需氨基酸】'],mm:'正着走是拆氨基，倒着走是【造氨基酸】。',
+   qz:[c1Q('转氨基反应是？',['可逆的','只能正向进行','只能逆向进行','不可逆，而且耗能'],'上一间正着走成功了，这一间倒着走也成功了。'),
+    c1Q('由此可知，转氨基也是体内合成什么的途径？',['非必需氨基酸','必需氨基酸','尿素','葡萄糖'],'看名牌：丙酮酸接上氨基，变回了丙氨酸。体内能这样合成的，是非必需氨基酸。')]}]},
+ {n:'04 搬运工',in:'放大到酶里面：氨基是谁搬过去的？',sum:'PLP 接走氨基成 PMP，交出氨基后变回 PLP。',d:c1L3,
+  st:[{id:'a',cap:'把丙氨酸的氨基交给酶里的 PLP。',go:'交给 PLP',it:[{id:'g',t:'–NH₂',sh:'nh',x:380,y:450}],tg:[{id:'plp',t:'',x:960,y:430,w:260,h:280}],p:[['g','plp']],vanish:1,dh:3.2,
+   ok:'PLP（磷酸吡哆醛）接走氨基，变成 PMP（磷酸吡哆胺）；丙氨酸成了丙酮酸。',
+   rv:['【PLP】（磷酸吡哆醛）接走氨基，变成【PMP】（磷酸吡哆胺）','丙氨酸 → 【丙酮酸】'],mm:'吡哆【醛】接了氨基就成吡哆【胺】；两者都来自【维生素 B₆】',
+   qz:[c1Q('转氨酶的辅酶是？',['磷酸吡哆醛','FAD','NAD⁺','生物素'],'看酶中间那个六元环：它叫 PLP，磷酸吡哆醛。'),
+    c1Q('磷酸吡哆醛是哪种维生素的活性形式？',['维生素 B₆','维生素 B₁','维生素 B₂','维生素 B₁₂'],'PLP 名牌下面写着：维生素 B₆。')]},
+   {id:'b',cap:'再把 PMP 手里的氨基交给 α-酮戊二酸。',go:'交给 α-酮戊二酸',it:[{id:'g2',t:'–NH₂',sh:'nh',x:960,y:276}],tg:[{id:'akg',t:'',x:1504,y:540,w:440,h:260}],p:[['g2','akg']],vanish:1,dh:3.2,
+   ok:'PMP 把氨基交给 α-酮戊二酸，自己变回 PLP；α-酮戊二酸成了谷氨酸。',
+   rv:['PMP 把氨基交给【α-酮戊二酸】，自己变回【PLP】','α-酮戊二酸 → 【谷氨酸】','PLP 一来一回，【自身不消耗】：它是转氨酶的辅酶'],mm:'转氨酶的辅酶 = 【PLP】 = 【维生素 B₆】',
+   qz:[c1Q('一轮反应结束后，PLP 怎么样了？',['又变回 PLP，自身没有消耗','被消耗掉了','变成了尿素','一直是 PMP，不再回来'],'回放：PMP 交出氨基，又变回了 PLP。')]}]},
+ {n:'05 两种转氨酶',in:'丙氨酸那组、天冬氨酸那组，各由一种酶负责。',sum:'ALT 在肝最多，AST 在心最多；血清 ALT 升高提示肝细胞损伤。',d:c1L4,
+  st:[{id:'a',cap:'把 ALT 放到它活性最高的器官。',go:'放 ALT',it:[{id:'alt',t:'ALT',s2:'丙氨酸氨基转移酶',x:1620,y:420,w:320,c:GOLD}],tg:c1Org(),p:[['alt','liv']],bad:{'>hrt':'ALT 在肝细胞里最多。'},vanish:1,dh:2.6,
+   ok:'ALT（丙氨酸氨基转移酶）在肝里活性最高。',rv:['【ALT】（丙氨酸氨基转移酶）在【肝】里活性最高'],mm:'“丙肝”：【丙】氨酸氨基转移酶（ALT）在【肝】',
+   qz:[c1Q('ALT 活性最高的组织是？',['肝','心','肾','骨骼肌'],'ALT 贴在了肝上。')]},
+   {id:'b',cap:'再把 AST 放到它活性最高的器官。',go:'放 AST',it:[{id:'ast',t:'AST',s2:'天冬氨酸氨基转移酶',x:1620,y:600,w:320,c:GOLD}],tg:c1Org(),p:[['ast','hrt']],bad:{'>liv':'肝里最多的是 ALT。这一个在心肌里最多。'},vanish:1,dh:2.6,
+   ok:'AST（天冬氨酸氨基转移酶）在心里活性最高。',rv:['【AST】（天冬氨酸氨基转移酶）在【心】里活性最高','肝细胞破了，ALT 漏进血里：血清【ALT 升高】提示【肝细胞损伤】'],mm:'“丙肝天心”：丙（ALT）在【肝】，天冬（AST）在【心】',
+   qz:[c1Q('AST 活性最高的组织是？',['心','肝','脑','肺'],'AST 贴在了心上。'),
+    c1Q('血清 ALT 明显升高，最常提示？',['肝细胞损伤','心肌梗死','肾衰竭','肌肉萎缩'],'ALT 住在肝细胞里。肝细胞破了，它才会漏进血里。')]}]}
+ ]};
+/* ===== 蛋白质生物合成 · 第 4 幕 · 肽链的延长（画面 → 自己做，卡住 5 秒可看手指提示 → 复习卡 → 选择题） ===== */
+const C6V='#c3a6ff',C6AA={fMet:'#ff8a5c',Ala:'#ffd36a',Phe:'#7fe0c0',Gly:'#9ec8ff'},C6COD=['AUG','GCU','UUU','GGA','UAA'];
+function c6X(i){return 760+170*i}
+function c6Box(t){BOX(100,250,1720,620,TEAL,t)}
+/* mRNA：每格一个密码子，cur = A 位正对的那一格 */
+function c6Rna(cur){const y=662;ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(440,y);ctx.lineTo(c6X(-0.5),y);ctx.moveTo(c6X(4.5),y);ctx.lineTo(1580,y);ctx.stroke();ctx.restore();
+ T2('5′',412,y,BONE2,26,700);T2('3′',1608,y,BONE2,26,700);T2('mRNA',400,y+36,BONE2,20,400);
+ C6COD.forEach((c,i)=>{const x=c6X(i),on=i===cur;ctx.save();ctx.fillStyle=on?'rgba(255,178,90,0.25)':'rgba(20,50,54,0.92)';ctx.strokeStyle=on?GOLD:'rgba(191,181,162,0.55)';ctx.lineWidth=on?3:2;ctx.beginPath();ctx.roundRect(x-78,y-22,156,44,8);ctx.fill();ctx.stroke();ctx.restore();
+  for(let k=0;k<3;k++)T2(c[k],x+(k-1)*44,y+1,on?GOLD:BONE,28,700)})}
+/* 核糖体：大亚基（上）+ 小亚基（下），E / P / A 三个位，rx = P 位横坐标 */
+function c6Ribo(rx){ctx.save();ctx.fillStyle='rgba(47,143,138,0.22)';ctx.strokeStyle=TEAL;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(rx-280,330,560,296,40);ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(47,143,138,0.38)';ctx.beginPath();ctx.ellipse(rx,716,300,38,0,0,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(191,181,162,0.25)';ctx.lineWidth=2;ctx.setLineDash([6,6]);[-85,85].forEach(d=>{ctx.beginPath();ctx.moveTo(rx+d,378);ctx.lineTo(rx+d,620);ctx.stroke()});ctx.restore();
+ ['E','P','A'].forEach((s,i)=>T2(s+' 位',rx+(i-1)*170-56,354,BONE,24,700));T2('大亚基',rx-268,316,BONE2,20,400,'left');T2('小亚基',rx,738,BONE2,18,400)}
+function c6Tu(x,y,lab,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle='rgba(111,227,160,0.88)';ctx.beginPath();ctx.ellipse(x,y,36,50,0,0,7);ctx.fill();ctx.fillStyle='#0b2a1c';ctx.font='700 18px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('EF-Tu',x,y-10);ctx.font='600 16px '+SERIF;ctx.fillText(lab||'GTP',x,y+14);ctx.restore()}
+function c6G(x,y,lab,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle='rgba(95,208,255,0.9)';ctx.beginPath();ctx.roundRect(x-62,y-38,124,76,30);ctx.fill();ctx.fillStyle='#062a36';ctx.font='700 26px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('EF-G',x,lab?y-10:y+1);if(lab){ctx.font='600 18px '+SERIF;ctx.fillText(lab,x,y+18)}ctx.restore()}
+function c6Aa(x,y,n,a,gl){a=a==null?1:a;ctx.save();ctx.globalAlpha=a;if(gl){ctx.shadowColor=GOLD;ctx.shadowBlur=26}ctx.fillStyle=C6AA[n]||BONE;ctx.beginPath();ctx.arc(x,y,27,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#1a1408';ctx.font='700 '+(n.length>3?18:21)+'px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1);ctx.restore()}
+/* 肽链：aa[0] 连在 tRNA 上，越往上越靠 N 端；pb = 刚形成的肽键发光 */
+function c6Pep(x,y,aa,a,pb){a=a==null?1:a;for(let j=1;j<aa.length;j++){const g=pb&&j===1;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=g?GOLD:BONE2;ctx.lineWidth=g?7:4;if(g){ctx.shadowColor=GOLD;ctx.shadowBlur=18}ctx.beginPath();ctx.moveTo(x,y-(j-1)*58);ctx.lineTo(x,y-j*58);ctx.stroke();ctx.restore()}aa.forEach((n,j)=>c6Aa(x,y-j*58,n,a))}
+/* tRNA：cy = 身体中心；反密码子在下（3′→5′ 从左到右，正对密码子），氨基酸挂在上端 */
+function c6T(x,cy,anti,aa,o){o=o||{};const a=o.a==null?1:o.a;if(o.tu)c6Tu(x+64,cy+4,'GTP',a);
+ ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(195,166,255,0.22)';ctx.strokeStyle=C6V;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(x-40,cy-55,80,110,18);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x,cy-55);ctx.lineTo(x,cy-81);ctx.stroke();ctx.fillStyle='rgba(16,24,44,0.95)';ctx.beginPath();ctx.roundRect(x-68,cy+62,136,36,8);ctx.fill();ctx.stroke();
+ ctx.fillStyle=C6V;ctx.font='600 20px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('tRNA',x,cy);
+ ctx.fillStyle=BONE;ctx.font='700 26px '+SERIF;for(let k=0;k<3;k++)ctx.fillText(anti[k],x+(k-1)*44,cy+81);ctx.restore();
+ if(aa&&aa.length)c6Pep(x,cy-108,aa,a,o.pb)}
+/* 名牌：旧名划掉 → 翻牌 → 新名金色放大闪一下；下面留“旧 → 新” */
+function c6Nm(x,y,o,n,u,dy){dy=dy||0;if(!o||u==null){T2(n,x,y,BONE,24,600);return}if(u<0){T2(o,x,y,BONE,24,600);return}
+ if(u<0.9&&!PXO.calm){const st=px01(u/0.45),fl=px01((u-0.45)/0.45),f1=fl<0.5,sy=f1?1-fl*2:(fl-0.5)*2;ctx.save();ctx.font='600 24px '+SERIF;const w=ctx.measureText(o).width;ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.scale(1,Math.max(0.03,sy));T2(f1?o:n,0,0,f1?BONE2:GOLD,24,600);ctx.restore();
+  if(f1){ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+w*st,y);ctx.stroke();ctx.restore()}return}
+ const g=PXO.calm?1:px01((u-0.9)/1.8),pu=PXO.calm?1:1+0.2*Math.sin(px01((u-0.9)/0.6)*Math.PI);
+ ctx.save();ctx.translate(x,y);ctx.scale(pu,pu);ctx.shadowColor=GOLD;ctx.shadowBlur=24*(1-g);T2(n,0,0,g<1?GOLD:BONE,24,600);ctx.restore();
+ T2(o+' → '+n,x,y+30+dy,u<3.2?GOLD:BONE2,18,u<3.2?700:400)}
+/* EF-Tu 水解 GTP 后离开 */
+function c6Off(x,u){const k=px01((u-0.35)/1.1);c6Tu(x+64+240*k,539-170*k,'GDP',1-k);T2('+1 GTP',x+130,400-80*k,GOLD,30,700,'center',1-k)}
+function c6Wait(x,cod){T2('A 位空着',x,452,GOLD,24,700);T2('等 '+cod+' 的搭档',x,486,GOLD,20,400)}
+/* 01 进位 */
+function c6L0(){c6Box('核糖体 · 第 1 轮 · 进位');const a=pxHas('a'),u=a?PG.t-PG.T.a:0,P=c6X(0),A=c6X(1);
+ c6Ribo(P);c6Rna(1);c6T(P,535,'UAC',['fMet']);c6Nm(P,790,null,'fMet-tRNA');
+ if(a){const e=PXO.calm?1:pxez(u/0.4);c6T(A,pxl(480,535,e),'CGA',['Ala'],{a:Math.max(0.3,e)});if(!PXO.calm&&u<1.5)c6Off(A,u);c6Nm(A,790,'A 位空着','Ala-tRNA',u-0.4,26)}
+ else c6Wait(A,'GCU')}
+/* 02 成肽 */
+function c6L1(){c6Box('核糖体 · 第 1 轮 · 成肽');const a=pxHas('a'),u=a?PG.t-PG.T.a:0,e=a?(PXO.calm?1:pxez(u/0.7)):0,P=c6X(0),A=c6X(1);
+ c6Ribo(P);c6Rna(1);
+ ctx.save();ctx.strokeStyle=GOLD;ctx.globalAlpha=a?(u<1.2?1:0.3):0.35+0.35*(0.5+0.5*Math.sin(PG.t*3));ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.beginPath();ctx.ellipse((P+A)/2,400,150,44,0,0,7);ctx.stroke();ctx.restore();
+ T2('肽酰转移酶 · 23S rRNA（大亚基）',(P+A)/2,296,GOLD,22,700);
+ c6T(P,535,'UAC',[]);c6T(A,535,'CGA',e>=1?['Ala','fMet']:['Ala'],{pb:e>=1&&u<3});
+ if(a&&e<1)c6Aa(pxl(P,A,e),pxl(427,369,e),'fMet',1,1);
+ if(!a)T2('–NH₂',A+40,427,RUST,22,700,'left');
+ c6Nm(P,790,a?'fMet-tRNA':null,a?'空载 tRNA':'fMet-tRNA',a?u-0.5:null);c6Nm(A,790,a?'Ala-tRNA':null,a?'二肽-tRNA':'Ala-tRNA',a?u-0.7:null,26)}
+/* 03 转位 */
+function c6L2(){c6Box('核糖体 · 第 1 轮 · 转位');const C=PXO.calm,g=pxHas('a'),b=pxHas('b'),u=b?PG.t-PG.T.b:0,mv=b?(C?1:pxez(u/1.0)):0,rx=pxl(c6X(0),c6X(1),mv),lv=b?(C?1:px01((u-1.0)/0.8)):0;
+ c6Ribo(rx);c6Rna(mv>=1?2:1);
+ if(lv<1)c6T(c6X(0)-70*lv,535-150*lv,'UAC',[],{a:1-lv});
+ c6T(c6X(1),535,'CGA',['Ala','fMet']);
+ if(g){const k=b?(C?1:px01((u-1.0)/0.6)):0;if(k<1)c6G(rx+270+200*k,440-60*k,b&&mv>=1?'GDP':b?'GTP':'',1-k)}
+ if(b&&u<1.6&&!C)T2('+1 GTP',rx+300,330,GOLD,30,700,'center',1-px01((u-0.8)/0.8));
+ c6Nm(c6X(0),790,b?'在 P 位':null,b?'经 E 位离开':'空载 tRNA',b?u-1.0:null);c6Nm(c6X(1),790,b?'在 A 位':null,b?'进入 P 位':'二肽-tRNA',b?u-1.0:null,26);
+ if(b&&mv>=1){T2('A 位又空了',c6X(2),452,GOLD,24,700);T2('下一个：UUU',c6X(2),486,GOLD,20,400)}}
+/* 04 再来一轮：进位自己做，成肽 + 转位快进 */
+function c6L3(){c6Box('核糖体 · 第 2 轮 · 进、成、转');const C=PXO.calm,a=pxHas('a'),b=pxHas('b'),ua=a?PG.t-PG.T.a:0,u=b?PG.t-PG.T.b:0,
+  pe=b?(C?1:pxez(u/0.7)):0,mv=b?(C?1:pxez((u-0.9)/1.0)):0,lv=b?(C?1:px01((u-1.9)/0.7)):0,P=c6X(1),A=c6X(2),rx=pxl(P,A,mv);
+ c6Ribo(rx);c6Rna(mv>=1?3:2);
+ if(lv<1)c6T(P-70*lv,535-150*lv,'CGA',pe>0?[]:['Ala','fMet'],{a:1-lv});
+ if(a){const e=C?1:pxez(ua/0.4);c6T(A,pxl(480,535,e),'AAA',pe>=1?['Phe','Ala','fMet']:['Phe'],{a:Math.max(0.3,e),pb:pe>=1&&u<3});if(!C&&ua<1.5)c6Off(A,ua);
+  if(pe>0&&pe<1)c6Pep(pxl(P,A,pe),pxl(427,369,pe),['Ala','fMet'],1,0)}
+ else c6Wait(A,'UUU');
+ if(b&&u>0.8&&u<2.4&&!C){const k=Math.min(px01((u-0.8)/0.2),1-px01((u-1.9)/0.5));c6G(rx+270,440,u<1.9?'GTP':'GDP',k);T2('+1 GTP',rx+300,330,GOLD,30,700,'center',k)}
+ c6Nm(P,790,b?'二肽-tRNA':null,b?'空载 tRNA':'二肽-tRNA',b?u-0.5:null);
+ if(a)c6Nm(A,790,b?'Phe-tRNA':'A 位空着',b?'三肽-tRNA':'Phe-tRNA',b?u-0.7:ua-0.4,26)}
+/* 05 多聚核糖体 */
+function c6Mini(x,y,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle='rgba(47,143,138,0.55)';ctx.strokeStyle=TEAL;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y-12,56,34,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(x,y+30,60,16,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+function c6L4(){c6Box('一条 mRNA，好几个核糖体');const y=700;PG.c6r=PG.c6r||{};Object.keys(PG.del).forEach(k=>{if(PG.c6r[k]==null)PG.c6r[k]=PG.del[k]});
+ ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(240,y);ctx.lineTo(1680,y);ctx.stroke();ctx.lineWidth=2;for(let x=260;x<1680;x+=40){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+12);ctx.stroke()}ctx.restore();
+ T2('5′',210,y,BONE2,26,700);T2('3′',1712,y,BONE2,26,700);T2('mRNA',960,y+42,BONE2,22,400);
+ const R=Object.keys(PG.c6r).sort((p,q)=>PG.c6r[p]-PG.c6r[q]),col=['fMet','Ala','Phe','Gly'];
+ R.forEach((id,k)=>{const xm=1500-k*320,x=PXO.calm?xm:Math.min(xm,330+300*(PG.t-PG.c6r[id])),n=1+Math.floor((x-330)/130);
+  for(let j=0;j<n;j++){ctx.save();ctx.fillStyle=C6AA[col[j%4]];ctx.beginPath();ctx.arc(x-20-j*14,y-70-j*24,12,0,7);ctx.fill();ctx.restore()}
+  c6Mini(x,y-30)});
+ if(R.length>=4)T2('越靠近 3′ 端，肽链越长 →',960,300,GOLD,30,700)}
+/* 关卡数据 */
+const c6Q=(q,o,h,x)=>Object.assign({q:q,o:o,h:h},x||{});
+const c6A=i=>({id:'A',t:'',x:c6X(i),y:500,w:190,h:256,hid:1});
+function c6Cand(L){return L.map((d,i)=>({id:d[0],t:d[1]+'-tRNA',x:1420+i*170,y:470,w:150,hh:280,dr:(x,y)=>{c6T(x,y,d[2],[d[1]],{tu:1});T2(d[1]+'-tRNA',x,y+126,BONE2,20,600)}}))}
+function c6En(){const li=PG.li,a=pxHas('a'),b=pxHas('b');let E=0,R=0,P=0;
+ if(li===0)E=a?1:0;else if(li===1)E=1;else if(li===2){E=1;R=b?1:0}else{P=4;E=a?1:0;R=b?1:0}return[2,E,R,P+2+E+R]}
+PXD[6]={k:'P4',n:'肽链的延长',p:'蛋白质生物合成 · 第 4 幕',c:C6V,hd:'肽链的延长',q:'一个氨基酸怎样接到肽链上？',intro:'起始复合物装好了：fMet-tRNA 在 P 位，A 位空着。',line:'进位、成肽、转位：每接一个氨基酸转一圈，花 4 个高能磷酸键。',four:1,
+ out:'下一幕《翻译的终止》制作中：A 位来到 UAA，没有 tRNA 配得上，怎么办？',
+ facts:['进位：氨基酰-tRNA 由 EF-Tu·GTP 带进 A 位，耗 1 个 GTP','成肽：肽酰转移酶（23S rRNA，核酶）把 P 位的肽酰基转到 A 位氨基酸的氨基上','转位：EF-G + GTP，核糖体沿 mRNA 向 3′ 端移动一个密码子','每接一个氨基酸：活化 2 + 进位 1 + 转位 1 = 4 个高能磷酸键','多聚核糖体：一条 mRNA 上同时有多个核糖体，越靠 3′ 端肽链越长'],
+ hud(){if(PG.li>=4)return[];const e=c6En();return[['活化 · ATP','+'+e[0],BONE],['进位 · GTP','+'+e[1],e[1]?GOLD:BONE2],['转位 · GTP','+'+e[2],e[2]?GOLD:BONE2],['高能键累计',e[3],GRN]]},
+ lv:[
+ {n:'01 进位',in:'起始复合物装好了：fMet-tRNA 在 P 位，A 位对着下一个密码子 GCU。',sum:'氨基酰-tRNA 由 EF-Tu·GTP 带进 A 位，反密码子与密码子配对，耗 1 个 GTP。',d:c6L0,
+  st:[{id:'a',cap:'A 位对着 GCU。把反密码子配得上的那条氨基酰-tRNA 拖进 A 位。',go:'把配对的氨基酰-tRNA 送进 A 位',it:c6Cand([['phe','Phe','AAA'],['ala','Ala','CGA'],['gly','Gly','CCU']]),tg:[c6A(1)],p:[['ala','A']],
+   bad:{'phe>A':'AAA 配的是 UUU，不是 GCU。逐个字母对：G–C、C–G、U–A。','gly>A':'CCU 配的是 GGA，不是 GCU。逐个字母对：G–C、C–G、U–A。'},vanish:1,dh:2.4,cw:2.2,
+   ok:'Ala-tRNA 的反密码子 CGA 配上了 GCU，进了 A 位；EF-Tu 水解 GTP 后离开。',
+   rv:['氨基酰-tRNA 由【EF-Tu·GTP】带进【A 位】','反密码子与密码子【反向互补】：CGA 对 GCU','进位消耗【1 个 GTP】'],mm:'EF-【Tu】送进门（进位），EF-【G】推一格（转位）',
+   qz:[c6Q('把氨基酰-tRNA 带进 A 位的延长因子是？',['EF-Tu','EF-G','RF（释放因子）','IF-2'],'回放：带着 tRNA 进来、又离开的那个绿色小块写着 EF-Tu。')]}]},
+ {n:'02 成肽',in:'P 位和 A 位各挂着一个氨基酸。它们之间要连一个肽键。',sum:'肽酰转移酶（23S rRNA）把 P 位的肽酰基转到 A 位氨基酸的氨基上。',d:c6L1,
+  st:[{id:'a',cap:'成肽：把 P 位上的 fMet 拖到 A 位 Ala 的氨基（–NH₂）上。',go:'连成肽键',it:[{id:'fm',t:'fMet',x:c6X(0),y:427,w:90,hh:90,dr:(x,y)=>c6Aa(x,y,'fMet',1,1)}],tg:[{id:'aa',t:'',x:c6X(1),y:427,w:120,h:120,hid:1}],p:[['fm','aa']],vanish:1,dh:2.6,cw:2.6,
+   ok:'肽键形成：fMet 从 P 位的 tRNA 上搬到了 A 位的 Ala 上，二肽挂在 A 位。',
+   rv:['P 位的【肽酰基】转移到 A 位氨基酸的【氨基】上，形成【肽键】','催化者【肽酰转移酶】，本质是大亚基的【23S rRNA】（核酶）','成肽后：A 位挂【二肽】，P 位剩【空载 tRNA】'],mm:'老的往新的身上叠：肽链总是搬到【新来】的那个氨基酸上',
+   qz:[c6Q('肽酰转移酶的本质是？',['rRNA','蛋白质','tRNA','mRNA'],'看大亚基上发光的那一圈：写着 23S rRNA。'),
+    c6Q('成肽之后，二肽挂在哪里？',['A 位的 tRNA 上','P 位的 tRNA 上','E 位的 tRNA 上','游离在胞质中'],'回放：fMet 搬到了 A 位那条 tRNA 的 Ala 上。')]}]},
+ {n:'03 转位',in:'二肽挂在 A 位，P 位只剩一条空 tRNA。A 位要空出来，才能接下一个。',sum:'EF-G + GTP 推核糖体向 3′ 走一个密码子；空载 tRNA 经 E 位离开。',d:c6L2,
+  st:[{id:'a',cap:'把 EF-G 放到核糖体上。',go:'放 EF-G',it:[{id:'g',t:'EF-G',x:1500,y:430,w:150,hh:100,dr:(x,y)=>c6G(x,y,'',1)}],tg:[{id:'rib',t:'',x:c6X(0)+90,y:470,w:560,h:300,hid:1}],p:[['g','rib']],vanish:1,dh:1.6,
+   ok:'EF-G 结合到核糖体上。它还需要能量。'},
+   {id:'b',cap:'给 EF-G 一枚 GTP。',go:'给 EF-G 供能',it:[{id:'gtp',t:'GTP',sh:'coin',x:1500,y:600}],tg:[{id:'efg',t:'',x:c6X(0)+270,y:440,w:170,h:120,hid:1}],p:[['gtp','efg']],vanish:1,dh:3,cw:2.8,
+   ok:'核糖体向 3′ 端走了一个密码子：二肽-tRNA 进 P 位，空载 tRNA 经 E 位离开，A 位又空了。',
+   rv:['【转位】：【EF-G】+【GTP】推动核糖体','核糖体沿 mRNA 向【3′ 端】移动【一个密码子】','肽酰-tRNA 进【P 位】，空载 tRNA 经【E 位】离开，【A 位】空出'],mm:'EF-Tu 送进门，EF-【G】推一格（G = Go）',
+   qz:[c6Q('转位需要的延长因子是？',['EF-G','EF-Tu','EF-Ts','RF'],'回放：推着核糖体走一格的是 EF-G。'),
+    c6Q('核糖体沿 mRNA 移动的方向是？',['5′→3′','3′→5′','双向','不移动'],'回放：核糖体向右走了一格，右边是 3′ 端。')]}]},
+ {n:'04 再来一轮',in:'下一个密码子是 UUU。同样的三步，再来一轮。',sum:'进位 → 成肽 → 转位，每接一个氨基酸消耗 4 个高能磷酸键。',d:c6L3,
+  st:[{id:'a',cap:'A 位对着 UUU。把配得上的氨基酰-tRNA 拖进 A 位。',go:'把配对的氨基酰-tRNA 送进 A 位',it:c6Cand([['gly','Gly','CCU'],['ala2','Ala','CGA'],['phe','Phe','AAA']]),tg:[c6A(2)],p:[['phe','A']],
+   bad:{'gly>A':'CCU 配的是 GGA，不是 UUU。','ala2>A':'CGA 配的是 GCU，上一轮已经用过了。这次对的是 UUU。'},vanish:1,dh:2.2,
+   ok:'Phe-tRNA（反密码子 AAA）进了 A 位。'},
+   {id:'b',btn:'快进：成肽 + 转位 ▶',cap:'成肽、转位和上一轮一样，这次直接快进。',go:'快进成肽 + 转位',cw:3.0,
+   ok:'三肽挂上了，核糖体又走了一格。每一轮都一样：进位、成肽、转位。',
+   rv:['每接一个氨基酸，循环一次：【进位 → 成肽 → 转位】','一个氨基酸 = 活化【2】+ 进位【1】+ 转位【1】=【4 个高能磷酸键】'],mm:'“进、成、转”：进门、成键、转一格',
+   qz:[c6Q('肽链延长的三步顺序是？',['进位 → 成肽 → 转位','成肽 → 进位 → 转位','转位 → 进位 → 成肽','进位 → 转位 → 成肽'],'回放：先进来一条 tRNA，再连肽键，最后核糖体走一格。'),
+    c6Q('肽链每延长一个氨基酸，共消耗几个高能磷酸键？',['4 个','2 个','3 个','5 个'],'看右上角：活化 2 + 进位 1 + 转位 1。')]}]},
+ {n:'05 多聚核糖体',in:'一条 mRNA 不止被读一次。',sum:'多个核糖体同时读一条 mRNA：多聚核糖体，越靠 3′ 端肽链越长。',d:c6L4,fx:()=>{PG.c6r={}},
+  st:[{id:'a',cap:'把 4 个核糖体依次放到 mRNA 的 5′ 端。',go:'放 4 个核糖体到 5′ 端',it:[1,2,3,4].map(i=>({id:'r'+i,t:'核糖体',x:920+i*180,y:340,w:140,hh:110,dr:(x,y)=>c6Mini(x,y)})),
+   tg:[{id:'st',t:'5′ 端：从这里开始读',x:330,y:650,w:220,h:170}],p:[['r1','st'],['r2','st'],['r3','st'],['r4','st']],pm:'✔ 又一个核糖体开始读了，继续。',vanish:1,dh:4,cw:4.2,
+   ok:'4 个核糖体排在同一条 mRNA 上，各自合成一条同样的肽链。',
+   rv:['一条 mRNA 上同时结合多个核糖体：【多聚核糖体】','越靠近【3′ 端】的核糖体，肽链越【长】','大大提高【翻译效率】'],mm:'一条磁带，几台机器排着队同时放',
+   qz:[c6Q('多聚核糖体上，肽链最长的核糖体位于？',['靠近 mRNA 的 3′ 端','靠近 mRNA 的 5′ 端','正中间','都一样长'],'核糖体从 5′ 端上、往 3′ 端走：走得越远，接上的氨基酸越多。')]}]}
+ ]};
+/* ===== 蛋白质生物合成 · 第 1–3、5–7 幕（第 4 幕「肽链的延长」在 px_ch6.js，这里挂成 PXD[64]） ===== */
+Object.assign(C6AA,{Met:'#ff9ec4',Trp:'#ffcf8a',Ile:'#8fd3ff',Ser:'#f7a8ff',Pro:'#d6b4ff',Hyp:'#ffe08a',Asn:'#b0e57c',Cys:'#ffe46b',Lys:'#9fe6ff'});
+const ppX=i=>560+170*i,ppXs=n=>Array.from({length:n},(_,i)=>ppX(i)),ppE=u=>PXO.calm?(u>0?1:0):pxez(u),ppU=id=>pxHas(id)&&PG.T[id]!=null?PG.t-PG.T[id]:-1;
+function ppStrip(C,X,y,hl,rd){ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X[0]-140,y);ctx.lineTo(X[X.length-1]+140,y);ctx.stroke();ctx.restore();T2('5′',X[0]-168,y,BONE2,26,700);T2('3′',X[X.length-1]+168,y,BONE2,26,700);
+ C.forEach((c,i)=>{const x=X[i],on=i===hl,r=rd&&rd[i];ctx.save();ctx.font='700 28px '+SERIF;const w=Math.max(156,ctx.measureText(c).width+40);ctx.fillStyle=on?'rgba(255,178,90,0.25)':'rgba(20,50,54,0.92)';ctx.strokeStyle=r?RED:on?GOLD:'rgba(191,181,162,0.55)';ctx.lineWidth=on||r?3:2;ctx.beginPath();ctx.roundRect(x-w/2,y-22,w,44,8);ctx.fill();ctx.stroke();ctx.restore();T2(c,x,y+1,r?RED:on?GOLD:BONE,28,700)})}
+function ppPill(x,y,t,col,a){a=a==null?1:a;if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.font='700 24px '+SERIF;const w=ctx.measureText(t).width+32;ctx.fillStyle='rgba(16,30,34,0.95)';ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-w/2,y-22,w,44,22);ctx.fill();ctx.stroke();ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);ctx.restore()}
+function ppSub(x,y,lab){ctx.save();ctx.fillStyle='rgba(47,143,138,0.45)';ctx.strokeStyle=TEAL;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,150,38,0,0,7);ctx.fill();ctx.stroke();ctx.restore();if(lab)T2(lab,x,y,BONE,24,700)}
+function ppBig(x,y,w,h,lab){ctx.save();ctx.fillStyle='rgba(47,143,138,0.25)';ctx.strokeStyle=TEAL;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,30);ctx.fill();ctx.stroke();ctx.restore();if(lab)T2(lab,x,y,BONE,26,700)}
+function ppRF(x,y){ctx.save();ctx.fillStyle='rgba(255,138,92,0.92)';ctx.beginPath();ctx.roundRect(x-55,y-70,110,140,24);ctx.fill();ctx.restore();T2('RF',x,y-14,'#2a1004',34,700);T2('释放因子',x,y+28,'#2a1004',18,600)}
+function ppTr(id,x,anti,aa,lab){return{id:id,t:lab,x:x,y:470,w:150,hh:280,dr:(X,Y)=>{c6T(X,Y,anti,[aa]);T2(lab,X,Y+126,BONE2,20,600)}}}
+function ppCard(id,t,s2,x,y,w){return{id:id,t:t,s2:s2,x:x||1600,y:y||420,w:w||320}}
+function ppCh(c,o){PXD[c]=Object.assign({p:'蛋白质生物合成 · 第 '+(c-60)+' 幕',c:C6V,four:1},o)}
+
+/* ---------- 第 1 幕 · 遗传密码 ---------- */
+function ppL10(){c6Box('mRNA · 三个一读');const C=['AUG','GCU','UUU','GGA','UAA'],A=['Met','Ala','Phe','Gly'],X=ppXs(5),ua=ppU('a'),ub=ppU('b'),f=ub>=0?Math.min(4,Math.floor(ub/0.7)):ua>=0?0:-1;
+ ppStrip(C,X,640,f);
+ if(f>=0){ctx.save();ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.shadowColor=GOLD;ctx.shadowBlur=20;ctx.strokeRect(X[f]-90,600,180,80);ctx.restore()}else T2('阅读从哪一格开始？',960,470,GOLD,30,700);
+ A.forEach((n,i)=>{if(i===0?ua>=0:ub>i*0.7)c6Aa(X[i],520,n)});
+ if(ub>2.8){T2('停',X[4],520,RED,44,700);T2('终止密码子：不编码氨基酸',X[4],440,RED,22,600)}
+ if(ua>=0&&ub<0)T2('AUG：起始，编码 Met',X[0],440,GOLD,22,700)}
+function ppL11(){c6Box('mRNA · 多插进一个 G');const X=ppXs(5),ua=ppU('a'),sh=ua>0.5,O=['AUG','GCU','UUU','GGA','UAA'],N=['AUG','GGC','UUU','UGG','AUA'],A=['Met','Ala','Phe','Gly','停'],B=['Met','Gly','Phe','Trp','Ile'];
+ ppStrip(sh?N:O,X,640,-1,sh?[0,1,0,1,1]:null);
+ X.forEach((x,i)=>{const ch=ua>=0&&A[i]!==B[i];c6Nm(x,540,ch?A[i]:null,ua>=0?B[i]:A[i],ch?ua-0.8-i*0.35:null)});
+ if(ua<0)T2('↑ G 插在 AUG 和 GCU 之间',(X[0]+X[1])/2,710,BONE2,22,400);else if(ua>2.4)T2('只多了 1 个碱基，后面的氨基酸全变了：框移突变',960,440,GOLD,28,700)}
+const ppK=[['k1','简并性',330],['k2','摆动性',750],['k3','通用性',1170],['k4','方向性',1590]],ppKx=[['a','4 个密码子 → 1 个 Ala'],['b','I 配 U / C / A'],['c','细菌和人同一套'],['d','只能 5′→3′']];
+function ppL12(){c6Box('遗传密码的四个特点');ppKx.forEach((e,i)=>{const k=ppK[i],u=ppU(e[0]);T2(k[1],k[2],600,u>=0?GOLD:BONE,30,700);T2(u>=0?e[1]:'?',k[2],660,u>=0?BONE:BONE2,u>=0?24:40,600,'center',u>=0?Math.max(0.3,ppE(u/0.4)):0.5)})}
+const ppKt=ppK.map(k=>({id:k[0],t:'',x:k[2],y:640,w:360,h:150}));
+ppCh(61,{k:'P1',n:'遗传密码',hd:'遗传密码',q:'mRNA 上的字母怎么变成氨基酸？',intro:'一条 mRNA：5′-AUG GCU UUU GGA UAA-3′。',line:'三个一读、5′→3′ 连续不重叠；AUG 起始，UAA、UAG、UGA 终止。',nx:'第 2 幕：氨基酸的活化 ▶',
+ out:'下一幕：氨基酸先要挂到 tRNA 上，谁来挂？',facts:['三个相邻核苷酸 = 一个密码子，共 64 个，61 个编码氨基酸','起始 AUG（Met）；终止 UAA、UAG、UGA','连续性：插入/缺失 1 个碱基 → 框移突变','简并性（多在第 3 位）、摆动性（密码子第 3 位 ↔ 反密码子第 1 位）、通用性、方向性'],
+ lv:[
+ {n:'01 三个一读',in:'mRNA 上的字母，三个一组才有意义。',sum:'密码子三个一读，5′→3′ 连续；AUG 起始，UAA 终止。',d:ppL10,
+  st:[{id:'a',cap:'把阅读框放到起始密码子上。',go:'把阅读框放到起点',it:[ppCard('fr','阅读框','三个一格',1640,450,220)],tg:ppXs(5).map((x,i)=>({id:'c'+i,t:'',x:x,y:640,w:160,h:70,hid:1})),p:[['fr','c0']],
+   bad:{'fr>c1':'阅读从 5′ 端的起始密码子 AUG 开始。','fr>c2':'阅读从 5′ 端的起始密码子 AUG 开始。','fr>c3':'阅读从 5′ 端的起始密码子 AUG 开始。','fr>c4':'UAA 是终点，不是起点。'},vanish:1,dh:2,
+   ok:'阅读框落在 AUG 上：起始密码子，编码甲硫氨酸。'},
+   {id:'b',btn:'一格一格往 3′ 读 ▶',cap:'往 3′ 端一格一格读下去。',go:'往 3′ 读',cw:3.8,
+   ok:'每三个碱基出一个氨基酸，读到 UAA 停下：终止密码子不编码氨基酸。',
+   rv:['三个相邻核苷酸 = 一个【密码子】','从【5′→3′】连续阅读，【不间断、不重叠】','起始【AUG】（Met）；终止【UAA、UAG、UGA】'],mm:'终止三兄弟：优哉（UAA）、优哉嘎（UAG）、优嘎（UGA）',
+   qz:[c6Q('起始密码子是？',['AUG','UAA','UGA','GUA'],'回放：阅读框第一格落在 AUG。'),c6Q('下列哪个不是终止密码子？',['AUG','UAA','UAG','UGA'],'优哉、优哉嘎、优嘎：UAA、UAG、UGA。'),c6Q('共有多少个密码子编码氨基酸？',['61 个','64 个','20 个','3 个'],'64 个密码子减去 3 个终止密码子。')]}]},
+ {n:'02 插入一个碱基',in:'同一条 mRNA，旁边多出一个 G。',sum:'插入或缺失 1 个碱基，后面全部读错：框移突变。',d:ppL11,
+  st:[{id:'a',cap:'把多出来的 G 插到 AUG 和 GCU 之间。',go:'插入 G',it:[ppCard('g','G','多出的一个碱基',1640,450,200)],tg:[{id:'gap',t:'',x:645,y:640,w:70,h:90,hid:1}],p:[['g','gap']],vanish:1,dh:3.6,cw:4.4,
+   ok:'从插入点往后，每个密码子都错了一位，氨基酸一个接一个换掉。',
+   rv:['插入或缺失【1 个碱基】，其后阅读框全部错位：【框移突变】','原因：密码子【连续】阅读，中间没有“标点”'],mm:'一句话多一个字，后面全串行',
+   qz:[c6Q('mRNA 编码区插入 1 个碱基，最可能造成？',['框移突变，其后氨基酸全变','只改变一个氨基酸','没有影响','肽链长度加倍'],'回放：插入点后面的名字一个接一个都变了。')]}]},
+ {n:'03 四个特点',in:'四张特点卡，四个例子。',sum:'简并性、摆动性、通用性、方向性。',d:ppL12,
+  st:[{id:'a',cap:'这个例子说明哪个特点？拖到对应的卡上。',go:'归类：GC_ 都是 Ala',it:[ppCard('ea','GCU、GCC、GCA、GCG 都是丙氨酸','一个氨基酸，多个密码子',960,420,820)],tg:ppKt,p:[['ea','k1']],vanish:1,dh:1.4,ok:'简并性：一个氨基酸可以有多个密码子，差别多在第 3 位。'},
+   {id:'b',cap:'下一个例子。',go:'归类：I 配 U/C/A',it:[ppCard('eb','反密码子第 1 位的 I 能配 U、C、A','配对不太严格',960,420,820)],tg:ppKt,p:[['eb','k2']],vanish:1,dh:1.4,ok:'摆动性：密码子第 3 位和反密码子第 1 位配对可以不严格。'},
+   {id:'c',cap:'下一个例子。',go:'归类：细菌和人同一套',it:[ppCard('ec','细菌和人用同一套密码','线粒体有少数例外',960,420,820)],tg:ppKt,p:[['ec','k3']],vanish:1,dh:1.4,ok:'通用性：从细菌到人基本通用（线粒体等少数例外）。'},
+   {id:'d',cap:'最后一个例子。',go:'归类：只能 5′→3′',it:[ppCard('ed','只能从 5′ 读到 3′','读的方向固定',960,420,820)],tg:ppKt,p:[['ed','k4']],vanish:1,dh:1.4,cw:2.2,ok:'方向性：从 5′ 端读向 3′ 端。',
+   rv:['【简并性】：一个氨基酸多个密码子，差别多在【第 3 位】','【摆动性】：密码子【第 3 位】与反密码子【第 1 位】配对不严格','【通用性】（线粒体例外）、【方向性】（5′→3′）'],mm:'“简摆通方”：简单摆个通方',
+   qz:[c6Q('一个氨基酸可以有多个密码子，这叫？',['简并性','摆动性','通用性','连续性'],'四个 GC_ 都是 Ala：一对多，叫简并。'),c6Q('摆动配对发生在？',['密码子第 3 位与反密码子第 1 位之间','密码子第 1 位与反密码子第 3 位之间','密码子第 2 位','三个位置都可以'],'反密码子第 1 位的 I，配密码子第 3 位的 U、C、A。')]}]}]});
+
+/* ---------- 第 2 幕 · 氨基酸的活化 ---------- */
+function ppL20(){c6Box('氨基酰-tRNA 合成酶 · 只认 Ala');const ua=ppU('a'),ub=ppU('b'),uc=ppU('c'),ud=ppU('d'),x=820,y=520;
+ ctx.save();ctx.fillStyle='rgba(255,178,90,0.10)';ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,270,180,0,0,7);ctx.fill();ctx.stroke();ctx.restore();T2('Ala-tRNA 合成酶',x,320,GOLD,24,700);
+ if(ua>=0&&ua<1.8){const k=ppE(ua/1.2);c6Aa(x+420*k,y-150*k,'Gly',1-k*0.6);if(ua<1.5)T2('✕ 不是 Ala，退回！（校对）',x,y+130,RED,26,700)}
+ if(ub>=0&&uc<0)c6Aa(x,y,'Ala');
+ if(uc>=0&&ud<0){ppPill(x,y,'Ala～AMP',GOLD);const k=ppE(uc/1.2);ppPill(x+380*k,y-150*k,'PPi → 2 Pi',BONE2,1-0.5*k)}
+ if(ud>=0){c6T(x,y+40,'CGA',['Ala']);const k=ppE(ud/1.2);if(k<1)ppPill(x+360*k,y+150-100*k,'AMP',BONE2,1-k);T2('← 3′-CCA 的 –OH',x+60,y-68,GOLD,20,700,'left');c6Nm(x,790,'空 tRNA','Ala-tRNA',ud-0.4)}}
+const ppEnz=[{id:'enz',t:'',x:820,y:520,w:480,h:320,hid:1}];
+ppCh(62,{k:'P2',n:'氨基酸的活化',hd:'氨基酸的活化',q:'氨基酸怎样挂上 tRNA？',intro:'一个丙氨酸、一枚 ATP、一条空 tRNA，中间是合成酶。',line:'氨基酰-tRNA 合成酶把氨基酸挂到 tRNA 3′-CCA 上，耗 2 个高能键，还会校对。',nx:'第 3 幕：翻译的起始 ▶',
+ out:'下一幕：氨基酰-tRNA 准备好了，核糖体从哪里开始读？',facts:['氨基酸 + ATP → 氨基酰-AMP + PPi；再转到 tRNA 3′-CCA 的 –OH 上','活化 1 个氨基酸 = 2 个高能磷酸键','合成酶有校对活性：保证对的氨基酸上对的 tRNA'],
+ hud(){return[['活化 · ATP',pxHas('c')?'+2':'+0',pxHas('c')?GOLD:BONE2]]},
+ lv:[{n:'01 活化',in:'每种氨基酸有自己专用的合成酶。',sum:'氨基酸 + ATP → 氨基酰-AMP，再挂到 tRNA 3′-CCA；耗 2 个高能键。',d:ppL20,
+  st:[{id:'a',cap:'先捣个乱：把 Gly 塞进 Ala 的合成酶。',go:'试塞 Gly',it:[{id:'gly',t:'Gly',x:1500,y:430,w:90,hh:90,dr:(x,y)=>c6Aa(x,y,'Gly')}],tg:ppEnz,p:[['gly','enz']],vanish:1,dh:2,ok:'合成酶认出这不是 Ala，把它退了出来：校对功能。'},
+   {id:'b',cap:'把 Ala 放进合成酶。',go:'放入 Ala',it:[{id:'ala',t:'Ala',x:1500,y:430,w:90,hh:90,dr:(x,y)=>c6Aa(x,y,'Ala')}],tg:ppEnz,p:[['ala','enz']],vanish:1,dh:1.4,ok:'Ala 进了口袋。'},
+   {id:'c',cap:'给它一枚 ATP。',go:'放入 ATP',it:[{id:'atp',t:'ATP',sh:'coin',x:1500,y:600}],tg:ppEnz,p:[['atp','enz']],vanish:1,dh:2,ok:'生成 Ala～AMP，放出 PPi（随后水解成 2 Pi）：2 个高能磷酸键。'},
+   {id:'d',cap:'把空 tRNA 拖进去。',go:'放入 tRNA',it:[{id:'tr',t:'tRNA',x:1560,y:520,w:150,hh:280,dr:(x,y)=>{c6T(x,y,'CGA',[]);T2('空 tRNA^Ala',x,y+126,BONE2,20,600)}}],tg:ppEnz,p:[['tr','enz']],vanish:1,dh:2.6,cw:3.2,
+   ok:'Ala 挂到 tRNA 3′ 端 CCA 的 –OH 上，AMP 离开：Ala-tRNA 准备好了。',
+   rv:['【氨基酰-tRNA 合成酶】把氨基酸连到 tRNA 的【3′-CCA】末端（–OH）','消耗 1 个 ATP（→ AMP + PPi），相当于【2 个高能磷酸键】','合成酶有【校对】功能：对的氨基酸上对的 tRNA'],mm:'一把钥匙配一把锁：一种氨基酸一种合成酶',
+   qz:[c6Q('氨基酸连接在 tRNA 的哪个部位？',['3′ 端 CCA 的羟基','5′ 端磷酸','反密码子环','DHU 环'],'回放：Ala 挂在 tRNA 上端 3′-CCA 那里。'),c6Q('活化一个氨基酸消耗几个高能磷酸键？',['2 个','1 个','3 个','4 个'],'ATP → AMP + PPi，断了 2 个高能键。'),c6Q('决定翻译准确性的关键之一是？',['氨基酰-tRNA 合成酶的专一性','核糖体大小','mRNA 长度','GTP 浓度'],'回放：Gly 被合成酶退了出来。')]}]}]});
+
+/* ---------- 第 3 幕 · 翻译的起始 ---------- */
+function ppL30(){c6Box('小亚基找起点');const X=[620,850,1040,1210,1380],ua=ppU('a');ppStrip(['AGGAGG','……','AUG','GCU','UUU'],X,640,ua>=0?2:-1);
+ if(ua>=0){const k=ppE((ua-0.4)/0.5);ppSub(830,712,'30S 小亚基');ctx.save();ctx.globalAlpha=k;ctx.strokeStyle=CY;ctx.lineWidth=3;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(620+i*22,664);ctx.lineTo(620+i*22,684);ctx.stroke()}ctx.restore();
+  T2('16S rRNA 3′ 端 ↔ SD 配对',620,790,CY,22,700,'center',k);T2('起始 AUG 对准 P 位 ↓',1040,570,GOLD,24,700,'center',ppE((ua-0.9)/0.5))}
+ else{T2('SD 序列 · 富含嘌呤',620,580,BONE2,22,600);T2('起始密码子',1040,580,BONE2,22,600)}}
+function ppL31(){c6Box('装起始复合物');const P=c6X(0),ua=ppU('a'),ub=ppU('b');
+ if(ub>=0){ctx.save();ctx.translate(0,-300*(1-ppE(ub/0.6)));ppBig(P+85,478,560,296,'');T2('50S',P-200,360,BONE,24,700);ctx.restore()}
+ ppSub(P+85,716,ub>=0?'':'30S');c6Rna(0);
+ if(ua>=0){c6T(P,535,'UAC',['fMet']);c6Nm(P,790,'P 位空着','fMet-tRNA',ua-0.3)}else{T2('P 位',P,452,GOLD,24,700);T2('等起始 tRNA',P,486,GOLD,20,400)}
+ if(ub>0.6){T2('70S 起始复合物 · IF-2 水解 1 个 GTP',P+170,300,GOLD,26,700);c6Wait(c6X(1),'GCU')}}
+ppCh(63,{k:'P3',n:'翻译的起始',hd:'翻译的起始',q:'核糖体从哪里开始读？',intro:'原核为主：mRNA、30S 小亚基、起始 tRNA、50S 大亚基。',line:'小亚基靠 SD 序列找到 AUG，fMet-tRNA 直接进 P 位，再扣上大亚基成 70S。',nx:'第 4 幕：肽链的延长 ▶',
+ out:'下一幕：A 位空着，下一个氨基酸怎么接上来？',facts:['SD 序列（AGGAGG）与 16S rRNA 3′ 端互补','原核起始 tRNA 携带 fMet，直接进 P 位；真核用 Met','70S = 30S + 50S；80S = 40S + 60S','IF-2 结合 GTP，起始消耗 1 个 GTP'],
+ hud(){return PG.li===1?[['起始 · GTP',pxHas('b')?'+1':'+0',pxHas('b')?GOLD:BONE2]]:[]},
+ lv:[{n:'01 找起点',in:'AUG 上游有一段富含嘌呤的序列。',sum:'SD 序列与 16S rRNA 互补，小亚基对准起始 AUG。',d:ppL30,
+  st:[{id:'a',cap:'把 30S 小亚基放到 mRNA 上它该停的地方。',go:'放 30S 小亚基',it:[{id:'s30',t:'30S',x:1600,y:430,w:300,hh:90,dr:(x,y)=>ppSub(x,y,'30S')}],tg:[{id:'sd',t:'',x:620,y:680,w:260,h:130,hid:1},{id:'aug',t:'',x:1040,y:680,w:260,h:130,hid:1}],p:[['s30','sd']],
+   bad:{'s30>aug':'先找 SD 序列：小亚基先和上游那段 AGGAGG 配对。'},vanish:1,dh:2.6,cw:3,
+   ok:'小亚基的 16S rRNA 和 SD 序列配上了，AUG 正好落在 P 位下方。',
+   rv:['原核 mRNA 起始 AUG 上游有【SD 序列】（富含嘌呤，如 AGGAGG）','SD 与小亚基【16S rRNA】3′ 端【互补配对】','小亚基借此把【起始 AUG】对准 P 位'],mm:'先靠岸（SD），再上车（AUG）',
+   qz:[c6Q('SD 序列与哪种 RNA 互补？',['16S rRNA','23S rRNA','5S rRNA','tRNA'],'回放：和 SD 配对的是小亚基里的 16S rRNA。')]}]},
+ {n:'02 起始 tRNA',in:'两种 tRNA 长得很像：fMet-tRNA^fMet 和 Met-tRNA^Met。',sum:'fMet-tRNA 直接进 P 位，再扣上 50S，IF-2 耗 1 个 GTP。',d:ppL31,
+  st:[{id:'a',cap:'把起始 tRNA 放进 P 位。',go:'起始 tRNA 进 P 位',it:[ppTr('me',1420,'UAC','Met','Met-tRNA^Met'),ppTr('fm',1620,'UAC','fMet','fMet-tRNA^fMet')],tg:[{id:'P',t:'',x:c6X(0),y:500,w:190,h:256,hid:1}],p:[['fm','P']],
+   bad:{'me>P':'起始用的是甲酰化的那一个：fMet-tRNA^fMet。Met-tRNA^Met 负责肽链中间的 Met。'},vanish:1,dh:2,ok:'fMet-tRNA 直接进了 P 位，反密码子 UAC 对上 AUG。'},
+   {id:'b',cap:'把 50S 大亚基扣上来。',go:'扣上 50S',it:[{id:'b50',t:'50S',x:1560,y:420,w:240,hh:130,dr:(x,y)=>ppBig(x,y,220,110,'50S')}],tg:[{id:'rib',t:'',x:c6X(0)+85,y:470,w:560,h:300,hid:1}],p:[['b50','rib']],vanish:1,dh:2,cw:3,
+   ok:'大亚基扣上，IF-2 水解 GTP 离开：70S 起始复合物装好，A 位空着等下一个。',
+   rv:['原核起始 tRNA 携带【fMet】（N-甲酰甲硫氨酸），直接进【P 位】','真核起始氨基酸是【Met】','原核【70S = 30S + 50S】，真核【80S = 40S + 60S】'],mm:'原核起步要“戴帽”：f（甲酰）Met',
+   qz:[c6Q('原核生物翻译起始的氨基酸是？',['N-甲酰甲硫氨酸','甲硫氨酸','丙氨酸','缬氨酸'],'回放：进 P 位的是 fMet。'),c6Q('起始 tRNA 进入核糖体的哪个位？',['P 位','A 位','E 位','不进位'],'回放：它一进来就在 P 位，A 位空着。'),c6Q('真核生物核糖体的大小亚基是？',['60S + 40S','50S + 30S','70S + 30S','60S + 30S'],'原核 30S + 50S = 70S；真核 40S + 60S = 80S。')]}]}]});
+
+/* ---------- 第 4 幕：沿用 px_ch6.js ---------- */
+PXD[64]=Object.assign({},PXD[6],{nx:'第 5 幕：翻译的终止 ▶',out:'下一幕：A 位来到 UAA，没有 tRNA 配得上，怎么办？'});
+
+/* ---------- 第 5 幕 · 翻译的终止 ---------- */
+function ppL50(){c6Box('核糖体 · A 位来到 UAA');const X=ppXs(4),P=X[1],A=X[2],ua=ppU('a'),rel=ua>=0?ppE((ua-1.0)/1):0,sp=ua>=0?ppE((ua-2.3)/1):0,pp=['Gly','Phe','Ala','fMet'];
+ if(sp<=0)c6Ribo(P);else{ppBig(P,478-220*sp,560,296,'50S');ppSub(P,716+110*sp,'30S');T2('核糖体解离成大小亚基',P,600,GOLD,26,700,'center',sp)}
+ ppStrip(['UUU','GGA','UAA','GCA'],X,662,2);
+ if(sp<1)c6T(P,535,'CCU',rel>0?[]:pp,{a:1-sp});
+ if(rel>0){c6Pep(P-380*rel,pxl(427,580,rel),pp,1);if(rel>=1)T2('肽链释放（C 端 –COOH）',P-380,630,GOLD,22,700)}
+ if(ua>=0&&sp<1){ctx.save();ctx.globalAlpha=1-sp;ppRF(A,510);ctx.restore();if(ua>0.4&&ua<2.3)T2('肽酰转移酶 → 酯酶：水解！',A,300,GOLD,24,700)}else if(ua<0)c6Wait(A,'UAA')}
+ppCh(65,{k:'P5',n:'翻译的终止',hd:'翻译的终止',q:'没有 tRNA 配得上 UAA，怎么停下？',intro:'肽链已经接了 4 个氨基酸，A 位来到 UAA。',line:'终止密码子没有 tRNA，由释放因子识别；肽酰转移酶改做酯酶，放下肽链。',nx:'第 6 幕：翻译后加工 ▶',
+ out:'下一幕：刚下线的肽链还不能直接上岗。',facts:['终止密码子 UAA、UAG、UGA 没有对应的 tRNA','释放因子 RF 识别终止密码子','肽酰转移酶转为酯酶活性，水解肽酰-tRNA 酯键，释放肽链','核糖体解离成大小亚基，可再利用'],
+ lv:[{n:'01 终止',in:'三样东西可以试：两条氨基酰-tRNA、一个释放因子。',sum:'RF 识别终止密码子，肽链水解释放，核糖体解离。',d:ppL50,
+  st:[{id:'a',cap:'A 位对着 UAA。把能进 A 位的那个拖进去。',go:'让翻译停下',it:[ppTr('phe',1420,'AAA','Phe','Phe-tRNA'),ppTr('gly',1590,'CCU','Gly','Gly-tRNA'),{id:'rf',t:'RF',x:1760,y:470,w:130,hh:160,dr:(x,y)=>ppRF(x,y)}],tg:[{id:'A',t:'',x:ppX(2),y:500,w:190,h:256,hid:1}],p:[['rf','A']],
+   bad:{'phe>A':'UAA 是终止密码子，没有哪条 tRNA 的反密码子配得上它。','gly>A':'UAA 是终止密码子，没有哪条 tRNA 的反密码子配得上它。'},vanish:1,dh:3.6,cw:4.2,
+   ok:'RF 进了 A 位：肽链从 tRNA 上水解下来，核糖体解离。',
+   rv:['终止密码子【没有对应的 tRNA】，由【释放因子 RF】识别','肽酰转移酶转为【酯酶】活性，水解释放肽链','核糖体【解离】成大小亚基'],mm:'终止不靠 tRNA，靠蛋白：RF = Release Factor',
+   qz:[c6Q('识别终止密码子的是？',['释放因子','终止 tRNA','EF-G','起始因子'],'回放：两条 tRNA 都配不上，进去的是 RF。'),c6Q('终止时肽酰转移酶表现为？',['酯酶活性，水解释放肽链','合成新肽键','转位酶活性','连接酶活性'],'回放：肽链是被“水解”下来的。')]}]}]});
+
+/* ---------- 第 6 幕 · 翻译后加工与靶向输送 ---------- */
+const ppB=['Met','Ser','Gly','Pro','Asn','Ala','Cys','Lys','Cys'],ppBx=i=>460+112*i;
+function ppL60(){c6Box('刚下线的肽链 · 一级结构修饰');const ua=ppU('a'),ub=ppU('b'),uc=ppU('c'),ud=ppU('d'),y=560,n0=ua>=0?1:0;
+ ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(ppBx(n0),y);ctx.lineTo(ppBx(8),y);ctx.stroke();ctx.restore();
+ ppB.forEach((n,i)=>{if(i===0){if(ua<0)c6Aa(ppBx(0),y,'Met');else if(ua<1.5){const k=ppE(ua/1.2);c6Aa(ppBx(0)-120*k,y+200*k,'Met',1-k)}return}
+  if(i===3&&uc>=0){c6Aa(ppBx(3),y,uc>0.8?'Hyp':'Pro');c6Nm(ppBx(3),y+64,'Pro','Hyp',uc-0.4);return}c6Aa(ppBx(i),y,n)});
+ T2('N 端',ppBx(n0)-44,y,BONE2,22,700,'right');T2('C 端',ppBx(8)+44,y,BONE2,22,700,'left');
+ if(ub>=0)ppPill(ppBx(1),y-70,'–P',CY,ppE(ub/0.4));if(uc>=0)ppPill(ppBx(3),y-70,'–OH · 要维生素 C',GOLD,ppE(uc/0.4));if(ud>=0)ppPill(ppBx(4)+70,y-130,'糖链',GRN,ppE(ud/0.4))}
+function ppL61(){c6Box('胰岛素原 → 胰岛素 · 折叠');const ua=ppU('a'),ub=ppU('b'),k=ua>=0?ppE((ua-0.3)/1):0;
+ const bar=(x1,x2,y,c,t)=>{ctx.save();ctx.strokeStyle=c;ctx.lineWidth=16;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.restore();T2(t,(x1+x2)/2,y-28,c,22,700)};
+ bar(520,860,450,CY,'B 链');bar(pxl(1180,560,k),pxl(1460,840,k),pxl(450,540,k),GOLD,'A 链');
+ if(k<1){ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=RUST;ctx.lineWidth=16;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(860,450+150*k);ctx.quadraticCurveTo(1020,370+150*k,1180,450+150*k);ctx.stroke();ctx.restore();T2('C 肽',1020,400+150*k,RUST,22,700,'center',1-k)}
+ else{ctx.save();ctx.strokeStyle=GOLD;ctx.lineWidth=3;[620,780].forEach(x=>{ctx.beginPath();ctx.moveTo(x,462);ctx.lineTo(x,528);ctx.stroke()});ctx.restore();T2('S–S',700,495,GOLD,20,700)}
+ c6Nm(1240,350,ua>=0?'胰岛素原':null,ua>=0?'胰岛素':'胰岛素原',ua>=0?ua-1.2:null);
+ const y=740,f=ub>=0?ppE(ub/1.2):0;ctx.save();ctx.strokeStyle=BONE;ctx.lineWidth=5;ctx.beginPath();for(let i=0;i<=80;i++){const t=i/80,x=760+400*t,jy=Math.sin(t*37)*40*(1-f)+Math.sin(t*25)*16*f,jx=Math.cos(t*29)*34*(1-f);i?ctx.lineTo(x+jx,y+jy):ctx.moveTo(x+jx,y+jy)}ctx.stroke();ctx.restore();
+ T2(f>=1?'在分子伴侣帮助下折对了':'一条乱折的新生肽链',960,y+64,f>=1?GRN:BONE2,22,600)}
+function ppL62(){c6Box('信号肽 · 带去内质网');const ua=ppU('a'),ub=ppU('b'),m=ub>=0?ppE(ub/1.2):0,rx=pxl(620,960,m),ry=pxl(740,482,m),cut=ub>2;
+ ctx.save();ctx.fillStyle='rgba(255,178,90,0.12)';ctx.fillRect(300,382,1300,50);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(300,382,1300,50);ctx.restore();T2('粗面内质网膜',320,407,GOLD,20,600,'left');T2('内质网腔 ↑',1580,350,BONE2,20,400,'right');ppPill(960,407,'SRP 受体',BONE2);
+ ctx.save();ctx.strokeStyle=BONE2;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(rx-220,ry+46);ctx.lineTo(rx+220,ry+46);ctx.stroke();ctx.restore();c6Mini(rx,ry);
+ const top=m>=1?310:ry-170;ctx.save();ctx.strokeStyle=BONE;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(rx,ry-46);ctx.lineTo(rx,top+40);ctx.stroke();if(!cut){ctx.strokeStyle=GOLD;ctx.shadowColor=GOLD;ctx.shadowBlur=18;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(rx,top+40);ctx.lineTo(rx,top);ctx.stroke()}ctx.restore();
+ if(!cut)T2('信号肽（N 端）',rx+20,top+10,GOLD,20,700,'left');else{const k=ppE((ub-2)/0.8);ctx.save();ctx.globalAlpha=1-k*0.7;ctx.strokeStyle=GOLD;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(rx+40+80*k,top);ctx.lineTo(rx+40+80*k,top+40);ctx.stroke();ctx.restore();T2('信号肽酶切掉信号肽',rx+150,top+20,GOLD,20,700,'left')}
+ if(ua>=0&&m<1)ppPill(rx+70,ry-150,ub>=0?'SRP':'SRP · 翻译暂停',RUST);}
+ppCh(66,{k:'P6',n:'翻译后加工',hd:'翻译后加工与靶向输送',q:'刚下线的肽链要怎样才能上岗？',intro:'一条刚合成的肽链。',line:'切 N 端 Met、修饰个别氨基酸、剪切前体、分子伴侣帮折叠；分泌蛋白靠信号肽进内质网。',nx:'第 7 幕：抗生素和毒素 ▶',
+ out:'最后一幕：很多抗生素就是卡在翻译的某一步。',facts:['一级结构修饰：去 N 端 Met、磷酸化、糖基化、羟化（Pro→Hyp 需维生素 C）','水解剪切：胰岛素原切去 C 肽 → 胰岛素','分子伴侣帮助新生肽链正确折叠','信号肽在 N 端，SRP 识别并带到粗面内质网，信号肽酶切除'],
+ lv:[
+ {n:'01 修饰',in:'刚合成的肽链，N 端还挂着 Met。',sum:'去 N 端 Met、磷酸化、羟化（需维生素 C）、糖基化。',d:ppL60,
+  st:[{id:'a',cap:'用剪刀切掉 N 端的 Met。',go:'切 N 端 Met',it:[ppCard('sc','✂ 剪刀','切 N 端 Met')],tg:[{id:'n',t:'',x:ppBx(0),y:560,w:100,h:100,hid:1}],p:[['sc','n']],vanish:1,dh:1.8,ok:'N 端的 Met 被切掉了。'},
+   {id:'b',cap:'把磷酸基加到 Ser 上。',go:'Ser 磷酸化',it:[ppCard('ph','磷酸基 –P','加到 Ser')],tg:[{id:'ser',t:'',x:ppBx(1),y:560,w:100,h:100,hid:1}],p:[['ph','ser']],vanish:1,dh:1.6,ok:'Ser 磷酸化。'},
+   {id:'c',cap:'把羟化酶（带维生素 C）用到 Pro 上。',go:'Pro 羟化',it:[ppCard('oh','羟化酶 + 维生素 C','加到 Pro')],tg:[{id:'pro',t:'',x:ppBx(3),y:560,w:100,h:100,hid:1}],p:[['oh','pro']],vanish:1,dh:2.4,ok:'Pro 变成羟脯氨酸 Hyp：这一步要维生素 C。'},
+   {id:'d',cap:'把糖链挂到 Asn 上。',go:'Asn 糖基化',it:[ppCard('su','糖链','挂到 Asn')],tg:[{id:'asn',t:'',x:ppBx(4),y:560,w:100,h:100,hid:1}],p:[['su','asn']],vanish:1,dh:1.6,cw:2,ok:'Asn 挂上糖链：糖基化。',
+   rv:['一级结构修饰：【切除 N 端 Met】','个别氨基酸修饰：【磷酸化】、【糖基化】、【羟化】','Pro → Hyp 的羟化需要【维生素 C】（缺了：坏血病）'],mm:'剪头、贴磷、挂糖、加羟（要 VC）',
+   qz:[c6Q('胶原蛋白中羟脯氨酸的生成需要？',['维生素 C','维生素 B₁','维生素 K','维生素 D'],'回放：Pro 变 Hyp 时那张牌写着维生素 C。')]}]},
+ {n:'02 剪切与折叠',in:'胰岛素原：B 链 — C 肽 — A 链。',sum:'胰岛素原切去 C 肽成胰岛素；分子伴侣帮助折叠。',d:ppL61,
+  st:[{id:'a',cap:'用剪刀剪掉中间的 C 肽。',go:'剪 C 肽',it:[ppCard('sc2','✂ 剪刀','剪 C 肽',1600,620)],tg:[{id:'c',t:'',x:1020,y:420,w:240,h:120,hid:1}],p:[['sc2','c']],vanish:1,dh:3,ok:'C 肽切掉，A、B 两条链由二硫键相连：胰岛素。'},
+   {id:'b',cap:'把分子伴侣交给那条乱折的肽链。',go:'分子伴侣帮折叠',it:[ppCard('ch','分子伴侣','帮肽链折对',1600,620)],tg:[{id:'mess',t:'',x:960,y:740,w:480,h:150,hid:1}],p:[['ch','mess']],vanish:1,dh:2,cw:2.4,ok:'肽链在分子伴侣帮助下折成正确的空间结构。',
+   rv:['【水解剪切】：胰岛素原切去【C 肽】→ 胰岛素（A、B 链靠【二硫键】相连）','新生肽链的正确折叠需要【分子伴侣】'],mm:'胰岛素原：B — C — A，剪掉中间那段',
+   qz:[c6Q('协助新生肽链正确折叠的是？',['分子伴侣','信号肽','释放因子','SRP'],'回放：乱折的肽链被分子伴侣理顺。'),c6Q('胰岛素原变成胰岛素时切掉的是？',['C 肽','A 链','B 链','信号肽'],'回放：中间那段红色的 C 肽掉了下去。')]}]},
+ {n:'03 信号肽',in:'核糖体正在合成，肽链 N 端露出一段信号肽。',sum:'SRP 识别信号肽，带核糖体到内质网，信号肽酶切除信号肽。',d:ppL62,
+  st:[{id:'a',cap:'把 SRP 拖到发光的信号肽上。',go:'SRP 抓信号肽',it:[ppCard('srp','SRP','信号识别颗粒',1600,620,240)],tg:[{id:'sig',t:'',x:620,y:590,w:140,h:110,hid:1}],p:[['srp','sig']],vanish:1,dh:1.8,ok:'SRP 抓住了信号肽，翻译暂停。'},
+   {id:'b',cap:'把 SRP 带到内质网膜上的受体。',go:'SRP 对接受体',it:[ppCard('srp2','SRP','带着核糖体',1600,620,240)],tg:[{id:'er',t:'',x:960,y:407,w:280,h:90,hid:1}],p:[['srp2','er']],vanish:1,dh:3.2,cw:3.6,
+   ok:'核糖体停到内质网上，翻译继续，肽链穿进内质网腔，信号肽被切掉。',
+   rv:['分泌蛋白【N 端】有【信号肽】','【SRP】识别信号肽，翻译暂停，把核糖体带到【粗面内质网】','肽链进腔后，信号肽被【信号肽酶】切除'],mm:'SRP 当门卫：先拦住，再带路',
+   qz:[c6Q('识别信号肽的是？',['信号识别颗粒（SRP）','释放因子','EF-Tu','分子伴侣'],'回放：抓住信号肽的是 SRP。'),c6Q('信号肽位于新生肽链的？',['N 端','C 端','中间','不确定'],'回放：最先从核糖体里冒出来、发光的那头是 N 端。')]}]}]});
+
+/* ---------- 第 7 幕 · 干扰翻译的抗生素和毒素 ---------- */
+const ppT7=[{id:'p50',t:'原核 50S',x:560,y:420,w:400,h:150},{id:'p30',t:'原核 30S',x:500,y:640,w:300,h:100},{id:'pA',t:'30S · A 位',x:790,y:640,w:150,h:100},{id:'both',t:'原核 + 真核都抑制',x:1070,y:530,w:240,h:200},{id:'ef2',t:'真核 eEF-2',x:1450,y:690,w:300,h:90}];
+const ppDr=[['a','链霉素','p30','引起读码错误','链霉素、卡那霉素结合 30S，让核糖体读错密码。'],['b','四环素','pA','堵住 A 位','四环素结合 30S，堵住 A 位，氨基酰-tRNA 进不来。'],['c','氯霉素','p50','抑制肽酰转移酶','氯霉素结合 50S，抑制肽酰转移酶。'],['d','红霉素','p50','抑制转位','红霉素结合 50S，卡住转位。'],['e','嘌呤霉素','both','像氨基酰-tRNA 末端','嘌呤霉素冒充氨基酰-tRNA 进 A 位，肽链提前释放：原核、真核都中招。'],['f','白喉毒素','ef2','ADP-核糖基化','白喉毒素让真核 eEF-2 发生 ADP-核糖基化而失活。']];
+function ppL70(){c6Box('70S 和 80S · 药物贴到哪里');ppBig(560,420,400,150,'');ppSub(560,640,'');ppBig(1450,420,320,150,'60S');ppSub(1450,580,'40S');ppPill(1450,690,'eEF-2',BONE2);
+ T2('原核 70S · 细菌',560,760,BONE2,24,700);T2('真核 80S · 人',1450,760,BONE2,24,700);
+ ppDr.forEach((d,i)=>{const u=ppU(d[0]);if(u<0)return;const t=ppT7.find(t=>t.id===d[2]),n=ppDr.slice(0,i).filter(q=>q[2]===d[2]&&ppU(q[0])>=0).length;ppPill(t.x+n*140-(d[2]==='p50'?70:0),t.y,d[1],RUST,ppE(u/0.4))})}
+ppCh(67,{k:'P7',n:'抗生素和毒素',hd:'干扰翻译的抗生素和毒素',q:'抗生素为什么能杀菌、不伤人？',intro:'左边原核 70S，右边真核 80S，下面一排药物牌。',line:'多数抗生素只卡原核核糖体；嘌呤霉素原核真核都抑制；白喉毒素灭活真核 eEF-2。',
+ out:'蛋白质生物合成七幕全部完成。',facts:['链霉素、卡那霉素：30S，读码错误','四环素：30S，阻止氨基酰-tRNA 进 A 位','氯霉素：50S，抑制肽酰转移酶；红霉素：50S，抑制转位','嘌呤霉素：原核、真核都抑制，致肽链提前释放','白喉毒素：真核 eEF-2 ADP-核糖基化失活'],
+ lv:[{n:'01 对号入座',in:'每块药物牌都卡在翻译的某一处。',sum:'按作用部位把 6 种药物/毒素归位。',d:ppL70,
+  st:ppDr.map((d,i)=>Object.assign({id:d[0],cap:(i?'下一块：':'')+'把「'+d[1]+'」拖到它作用的部位。',go:d[1]+' 归位',it:[ppCard('m'+d[0],d[1],d[3],960,810,320)],tg:ppT7,p:[['m'+d[0],d[2]]],vanish:1,dh:1.6,ok:d[4]},i<5?{}:{cw:2.2,
+   rv:['多数抗生素只作用于【原核】核糖体，所以能杀菌','四环素堵【A 位】；氯霉素抑【肽酰转移酶】；红霉素抑【转位】','【嘌呤霉素】原核、真核都抑制；【白喉毒素】灭活真核【eEF-2】'],mm:'四环堵 A 位，氯红占 50S，链霉读错码，嘌呤两头堵，白喉灭 eEF-2',
+   qz:[c6Q('四环素抑制翻译的机制是？',['与 30S 结合，阻止氨基酰-tRNA 进入 A 位','抑制肽酰转移酶','使 eEF-2 失活','导致肽链提前释放'],'回放：四环素贴在 30S 的 A 位上。'),c6Q('氯霉素作用于？',['原核 50S 大亚基的肽酰转移酶','30S 小亚基','真核 eEF-2','RNA 聚合酶'],'回放：氯霉素贴在原核 50S 上。'),c6Q('白喉毒素的作用机制是？',['使真核 eEF-2 发生 ADP-核糖基化而失活','抑制原核 EF-Tu','结合 30S','切断 mRNA'],'回放：白喉毒素贴在真核 eEF-2 上。'),c6Q('原核和真核翻译都能抑制的是？',['嘌呤霉素','四环素','氯霉素','链霉素'],'回放：只有嘌呤霉素贴在中间“都抑制”的位置。')]}))}]});
+
 const ST={
-open:{enter(){od=-1;odT=0;freeT=0;free=0;gT=-1},
+open:{enter(){od=-1;odT=0;freeT=0;free=0;gT=-1;addBtn('古堡地图',1220,15,320,60,()=>go('pxmap'));addBtn('⚡ 闯关刷分',1560,15,320,60,()=>{CHAP=3;go('arc')})},
  down(){if(st<S2){st=S2;return}if(od<0||od>=LINES.length)return;const full=(st-odT)*22>=LINES[od].length;if(!full){odT=st-100;return}od++;odT=st;if(od>=LINES.length){gT=st;tone(110,2,'sawtooth',0.05,55)}},
  draw(dt){const t=st;if(t>=S2+5&&od<0&&gT<0){od=0;odT=st}
   if(FZ!==null&&gT>0)gT=st-FZ;if(gT>0&&st-gT>4.4){flash=1;go('why');return}
@@ -188,12 +1200,125 @@ card:{enter(){addBtn('继续：守关题 ▶',1420,880,380,64,()=>go('final'))},
   const b=ease((st-1.8)/0.6);ctx.save();ctx.globalAlpha=b;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=BONE;ctx.font='400 34px '+SERIF;ctx.fillText('ALT：丙氨酸 + α-KG ⇌ 丙酮酸 + 谷氨酸',250,630);ctx.fillText('AST：天冬氨酸 + α-KG ⇌ 草酰乙酸 + 谷氨酸',250,686);ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText('临床：肝细胞受损时血中 ALT 升高（306 加分点）',250,742);ctx.fillStyle=RUST;ctx.font='700 40px '+SERIF;ctx.fillText('口诀：氨基换手，B6 搬运，α-KG 接收，可逆不产氨。',250,812);ctx.restore()}},
 final:{enter(){ask('守关题：转氨基之后，游离氨读数会怎样？',[{t:'仍然是 0——氨基只是换了载体',ok:1,fb:'正确。转氨基是交换，不是脱落，所以不产生游离氨。'},{t:'升高——氨基被脱了下来',fb:'那是刚才直接拆的结果（还记得警报吗）。转氨基不脱落。'},{t:'先升高，再降低',fb:'全程游离氨读数都是 0，没有变化。'}],null,()=>go('end'))},
  draw(){const A=mol('C3','NH2',500,360,0.8),B=mol('C5','O',1400,360,0.8);A.a=0.5;B.a=0.5;drawBase(A);drawBase(B);drawName(A,false,500);drawName(B,false,500)}},
-end:{enter(){addBtn('再玩一次',1480,880,300,64,()=>{free=0;freeT=0;go('open')})},
+end:{enter(){pxDone(1,'g');addBtn('再玩一次',1480,880,300,64,()=>{CHAP=1;free=0;freeT=0;go('open')});addBtn('第 2 章：双氮邮局 ▶',1000,880,440,64,()=>pxStart(2,'g',0));addBtn('古堡地图',540,880,420,64,()=>go('pxmap'))},
  draw(){const a=ease(st/0.8);ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(8,20,22,0.95)';ctx.fillRect(300,150,1320,760);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(300,150,1320,760);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='700 56px '+SERIF;ctx.fillText('第 1 章 · 完成',350,225);
   ctx.fillStyle=BONE;ctx.font='400 36px '+SERIF;['你亲手看到了：','① 氨基不能直接拆，游离氨有毒；','② 转氨基 = 氨基和酮基对调，氨基总数不变；','③ 搬运工是 PLP（B6）：接氨基变 PMP，再交出去；','④ 反应可逆，游离氨读数始终为 0。'].forEach((s,i)=>ctx.fillText(s,350,320+i*66));
-  ctx.fillStyle=RUST;ctx.font='600 36px '+SERIF;ctx.fillText('氨基现在汇集在谷氨酸身上，但它还在车间里……',350,650);ctx.fillStyle=BONE2;ctx.font='400 32px '+SERIF;ctx.fillText('下一章：谁在搬运氨基？',350,720);ctx.restore()}}
+  ctx.fillStyle=RUST;ctx.font='600 36px '+SERIF;ctx.fillText('氨基现在汇集在谷氨酸身上，但它还在车间里……',350,650);ctx.fillStyle=BONE2;ctx.font='400 32px '+SERIF;ctx.fillText('下一章：氨去了哪里？',350,720);ctx.restore()}},
+c2a:SLD([
+ {t:'第 2 章 · 氨的去路',x:'上一章的结果：转氨基只是换手，氨基汇集到了谷氨酸身上，并没有离开。这一章，把氨基追到最后。',d:(e)=>{dMol('C5','NH2',960,340,1.1)}},
+ {t:'问题：氨基还要怎么走？',x:'转氨基既不产生游离氨，也不减少体内的氨基总数。要让氨基真正离开，得先把它从谷氨酸上拆下来，再安全处理掉。',d:(e)=>{dMol('C5','NH2',960,340,1.1);T2('？',1340,160,RED,90,700,'center',0.6+0.4*Math.sin(st*4))}}
+],()=>go('gdh'),'去拆氨基 ▶'),
+gdh:{enter(){GD={ph:0,t:0,q:0};freeT=0;P={title:'任务二：把氨基真正拆下来',text:'转氨基只是换手。要让氨基离开，得请出谷氨酸脱氢酶（GDH）和 NAD⁺。点右侧的按钮。'};addBtn('加入 GDH + NAD⁺',1100,300,420,64,()=>{btns=[];GD.ph=1;GD.t=0;tone(300,1.4,'sine',0.06,700)})},
+ draw(dt){if(GD.ph)GD.t+=dt;const e=GD.ph?ease(GD.t/2.2):0,dn=GD.ph&&e>=0.5,m=mol('C5',dn?'O':'NH2',560,370,1.0),a=sa(m);drawBase(m);
+  if(!GD.ph)item('NH2',a.x,a.y,a.sx,a.sy,1,0);
+  else{if(dn){item('O',a.x,a.y,a.sx,a.sy,1);freeT=3.2}const nx=lerp(a.sx,a.sx+420,e),ny=lerp(a.sy,a.sy-10,e)-Math.sin(Math.PI*e)*30;item(dn?'NH3':'NH2',a.x,a.y,nx,ny,1,1)}
+  drawName(m,false);
+  T2('GDH',1350,398,GOLD,28,700);CP(dn?'NADH + H⁺':'NAD⁺',1350,470,340,80,dn?GOLD:CY,dn?'接走了氢，被还原':'氢的接收者');
+  T2('谷氨酸 + NAD(P)⁺ + H₂O  ⇌  α-酮戊二酸 + NH₃ + NAD(P)H + H⁺',960,640,BONE2,28,400);
+  if(GD.ph&&GD.t>2.8&&!GD.q){GD.q=1;ask('GDH 催化的是什么反应？',[{t:'氧化脱氨：谷氨酸脱氢，放出游离 NH₃，生成 α-酮戊二酸',ok:1,fb:'对。谷氨酸脱氢酶催化谷氨酸氧化脱氨，放出 NH₃，辅酶是 NAD⁺ 或 NADP⁺。'},{t:'转氨基：把氨基转给另一个 α-酮酸',fb:'转氨基是转氨酶的事，不放出游离氨。'},{t:'只能把氨固定回去，不会放出氨',fb:'GDH 反应可逆，但在肝、肾、脑里，它是放出氨的那一步。'}],null,()=>go('lc'))}}},
+lc:SLD([
+ {t:'联合脱氨（一）：先转氨基',x:'氨基酸把氨基交给 α-酮戊二酸，自己变成 α-酮酸，α-酮戊二酸变成谷氨酸。这一步你在第 1 章做过。',d:(e)=>{lcA(e)}},
+ {t:'联合脱氨（二）：谷氨酸氧化脱氨',x:'谷氨酸在 GDH 作用下脱氢，放出 NH₃，复原成 α-酮戊二酸，回头再接下一个氨基。转氨基 + 氧化脱氨，合称联合脱氨（主要在肝、肾、脑）。',d:(e)=>{lcA(1);AR(1090,300,1390,300,RED,e);T2('GDH + NAD⁺',1240,262,GOLD,26,600,'center',e);CP('NH₃',1500,300,150,70,RED,null,e);AR(1020,342,1020,460,GOLD,e);T2('复原',1075,400,GOLD,24,600,'center',e)}},
+ {t:'肌肉里怎么办？',x:'骨骼肌、心肌里 GDH 活性很低，主要靠嘌呤核苷酸循环脱氨：氨基先转给天冬氨酸，再经腺苷酸代琥珀酸、AMP，由 AMP 脱氨酶放出 NH₃。',d:(e)=>{CP('天冬氨酸 Asp',380,320,260,70,CY);AR(520,320,640,320,BONE2,e);CP('腺苷酸代琥珀酸',800,320,300,70,GOLD,null,e);AR(960,320,1060,320,BONE2,e);CP('AMP',1130,320,140,70,BONE2,null,e);AR(1205,320,1305,320,RED,e);CP('IMP + NH₃',1450,320,240,70,RED,null,e);AR(800,360,800,450,BONE2,e);CP('延胡索酸',800,480,200,64,CY,null,e)}}
+],()=>{ask('骨骼肌、心肌里，联合脱氨主要依靠什么？',[{t:'嘌呤核苷酸循环',ok:1,fb:'对。肌肉里 GDH 活性低，主要靠嘌呤核苷酸循环脱氨。'},{t:'谷氨酸脱氢酶（GDH）',fb:'GDH 在肝、肾、脑里活性高，肌肉里很低。'},{t:'尿素循环',fb:'尿素循环在肝里进行，不是肌肉的脱氨方式。'}],null,()=>go('tp'))},'做一道题 ▶'),
+tp:SLD([
+ {t:'氨有毒，要找无毒的载体',x:'脑、肌肉等组织里产生的游离氨，不能直接放进血液乱跑，要先变成无毒的形式，再运到肝、肾处理。',d:(e)=>{tpBase();freeT=3.2;CP('NH₃',320,380,160,64,RED);T2('✕',710,380,RED,80,700,'center',0.6+0.4*Math.sin(st*4));T2('游离氨',710,470,BONE2,26);T2('不能乱跑',710,510,BONE2,26)}},
+ {t:'路线一：谷氨酰胺',x:'组织里，谷氨酸 + NH₃ + ATP，在谷氨酰胺合成酶作用下生成谷氨酰胺。它无毒、能过膜，由血液运到肝、肾，再被谷氨酰胺酶水解放出 NH₃。',d:(e)=>{tpBase();freeT=1.5;T2('Glu + NH₃ + ATP',320,285,BONE2,26);AR(320,305,320,345,BONE2);CP('谷氨酰胺 Gln',320,390,300,76,GRN,'谷氨酰胺合成酶');AR(480,390,945,390,GRN,e);ball(480,390,945,390,GRN,0.4);T2('血液运输',710,350,BONE2,24);CP('谷氨酰胺 Gln',1100,390,300,76,GRN,'谷氨酰胺酶',e);T2('→ Glu + NH₃',1100,470,RED,28,600,'center',e);T2('肝：合成尿素',1100,515,BONE2,24,400,'center',e);T2('肾：NH₄⁺ 随尿排出',1100,550,BONE2,24,400,'center',e)}},
+ {t:'路线二：丙氨酸-葡萄糖循环',x:'肌肉里，氨基转给丙酮酸生成丙氨酸，运到肝；肝里丙氨酸转氨、脱氨放出 NH₃，丙酮酸经糖异生变成葡萄糖，再送回肌肉。',d:(e)=>{tpBase();freeT=1.5;CP('丙氨酸 Ala',320,300,260,70,GOLD,'肌肉：丙酮酸接氨基');AR(460,300,945,300,GOLD,e);ball(460,300,945,300,GOLD,0.4);CP('丙氨酸 Ala',1100,300,260,70,GOLD,'肝：转氨 → 脱氨',e);AR(1100,340,1100,462,BONE2,e);T2('丙酮酸',1180,400,BONE2,24,400,'center',e);CP('葡萄糖 Glc',1100,500,260,70,CY,'肝：糖异生',e);AR(945,500,460,500,CY,e);ball(945,500,460,500,CY,0.4);CP('葡萄糖 Glc',320,500,260,70,CY,'肌肉：糖酵解供能',e)}}
+],()=>{ask('脑里产生的氨，主要以哪种形式运出去？',[{t:'谷氨酰胺',ok:1,fb:'对。脑、肌肉等组织把氨固定到谷氨酸上生成谷氨酰胺（耗 ATP），无毒，由血液运到肝、肾。'},{t:'游离 NH₃',fb:'游离氨有毒，血里的浓度要保持很低。'},{t:'尿素',fb:'尿素是在肝里合成的，脑里不合成。'}],null,()=>{btns=[];ask('肌肉里的氨基，通过哪个循环运到肝？',[{t:'丙氨酸-葡萄糖循环',ok:1,fb:'对。肌肉把氨基交给丙酮酸生成丙氨酸，运到肝；肝把丙氨酸转氨放氨，丙酮酸异生成葡萄糖，再送回肌肉。'},{t:'三羧酸循环',fb:'三羧酸循环不负责运氨。'},{t:'嘌呤核苷酸循环',fb:'嘌呤核苷酸循环是肌肉、心肌里的脱氨方式，不是跨组织运氨。'}],null,()=>go('urea'))})},'做两道题 ▶'),
+urea:{enter(){UR={s:0,t:0};freeT=1.5;askUrea()},
+ draw(dt){UR.t+=dt;drawUrea()}},
+hyper:SLD([
+ {t:'警报：血氨升高',x:'如果肝功能严重受损（如肝硬化），或尿素循环的酶有缺陷，尿素合成跟不上，血氨就会升高。',d:(e)=>{freeT=4;CP('肝功能受损 / 酶缺陷',450,320,380,80,RED,'尿素合成 ↓');AR(660,320,800,320,RED,e);CP('血氨 ↑',920,320,200,80,RED,null,e);AR(1030,320,1170,320,RED,e);CP('进入脑组织',1330,320,260,80,CY,null,e)}},
+ {t:'氨为什么伤脑？',x:'脑内氨与 α-酮戊二酸结合，生成谷氨酸、谷氨酰胺。α-酮戊二酸被大量消耗，三羧酸循环缺原料，ATP 生成下降，脑功能障碍，严重时就是肝性脑病（肝昏迷）。',d:(e,t)=>{freeT=4;const L=['脑内 NH₃ 增多','α-酮戊二酸被消耗','三羧酸循环受阻','ATP ↓ · 肝性脑病'],cl=[RED,GOLD,GOLD,RED],xs=[270,690,1110,1530];L.forEach((s,i)=>{const al=clamp((t-i*0.6)/0.5);if(i>0)AR(xs[i-1]+155,330,xs[i]-155,330,BONE2,al);CP(s,xs[i],330,300,80,cl[i],null,al)})}},
+ {t:'怎么降血氨？',x:'减少氨的来源，抑制肠道吸收，促进尿素合成。注意：灌肠不能用碱性液体。',d:(e,t)=>{freeT=3;const L=[['低蛋白饮食','减少氨的来源',GRN,520,300],['酸性灌肠 / 乳果糖','NH₃ → NH₄⁺，不易吸收',GRN,1100,300],['精氨酸辅助降氨','促进尿素合成',GRN,520,480],['禁用碱性肥皂水','碱性使 NH₄⁺ 变回 NH₃，吸收增多',RED,1100,480]];L.forEach((c,i)=>{const al=clamp((t-i*0.5)/0.5);CP(c[0],c[3],c[4],480,90,c[2],c[1],al)})}}
+],()=>{ask('肝性脑病患者需要灌肠时，应该选哪种液体？',[{t:'弱酸性溶液，让 NH₃ 变成不易吸收的 NH₄⁺',ok:1,fb:'对。酸性环境把 NH₃ 变成 NH₄⁺，随粪便排出，肠道吸收减少。'},{t:'碱性肥皂水',fb:'碱性会让 NH₄⁺ 变回 NH₃，吸收更多，血氨更高。'},{t:'清水就行',fb:'清水不能抑制氨的吸收，应当用弱酸性溶液。'}],null,()=>{btns=[];ask('血氨升高为什么会影响脑的能量供应？',[{t:'α-酮戊二酸被用去固定氨，三羧酸循环缺原料，ATP 生成 ↓',ok:1,fb:'对。脑内氨与 α-酮戊二酸结合，使三羧酸循环中间产物不足，ATP 生成减少。'},{t:'NH₃ 直接把 ATP 水解掉',fb:'不是直接水解，关键是 α-酮戊二酸被消耗。'},{t:'NH₃ 使血糖升高，脑细胞渗透性水肿',fb:'问的是能量供应，要看 α-酮戊二酸的去向。'}],null,()=>go('c2card'))})},'做两道题 ▶'),
+c2card:{enter(){addBtn('继续：守关题 ▶',1420,880,380,64,()=>go('c2final'))},
+ draw(){const a0=ease(st/0.6);ctx.save();ctx.globalAlpha=a0;ctx.fillStyle='rgba(8,20,22,0.96)';ctx.fillRect(200,120,1520,840);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(200,120,1520,840);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='700 50px '+SERIF;ctx.fillText('知识卡 · 氨的代谢',250,185);ctx.restore();
+  const C=[['谁脱氨？',['转氨基 +','GDH 氧化脱氨','= 联合脱氨','肌肉：嘌呤循环'],CY],['怎么运？',['脑、肌肉：Gln','肌肉：Ala 循环','肝肾：Gln 放 NH₃','无毒载体运氨'],GOLD],['怎么排？',['肝：线粒体+胞质','CPS-Ⅰ 需 AGA','第二个 N 来自 Asp','耗 4 个高能键'],GRN],['出事了？',['脑内耗 α-KG','ATP↓ 肝性脑病','酸性灌肠','精氨酸降血氨'],RUST]];
+  C.forEach((c,i)=>{const a=ease((st-0.3-i*0.3)/0.5);if(a<=0)return;const x=240+i*370,y=250;ctx.save();ctx.globalAlpha=a;ctx.translate(0,(1-a)*30);ctx.fillStyle='rgba(20,50,54,0.7)';ctx.fillRect(x,y,340,320);ctx.fillStyle=c[2];ctx.fillRect(x,y,340,8);ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='700 42px '+SERIF;ctx.fillText(c[0],x+24,y+54);ctx.fillStyle=BONE;ctx.font='400 30px '+SERIF;c[1].forEach((l,k)=>ctx.fillText(l,x+24,y+120+k*46));ctx.restore()});
+  const b=ease((st-1.8)/0.6);ctx.save();ctx.globalAlpha=b;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=BONE;ctx.font='400 34px '+SERIF;ctx.fillText('联合脱氨：氨基酸 + α-KG → α-酮酸 + Glu；Glu + NAD⁺ → α-KG + NH₃',250,630);ctx.fillText('尿素循环：NH₃ + CO₂ + 2ATP → 氨甲酰磷酸 → 瓜氨酸 → 精氨酸代琥珀酸 → 精氨酸 → 尿素',250,686);ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText('临床：肝性脑病，酸性灌肠、低蛋白饮食，禁用碱性肥皂水',250,742);ctx.fillStyle=RUST;ctx.font='700 40px '+SERIF;ctx.fillText('口诀：先联合脱氨，Gln 和 Ala 运氨，肝里变尿素，4 个高能键。',250,812);ctx.restore()}},
+c2final:{enter(){ask('守关题：一个氨基从氨基酸出发，最后以尿素排出，最合理的路线是？',[{t:'转氨 → GDH 放出 NH₃ → 肝尿素循环 → 尿素',ok:1,fb:'正确。氨基先转到谷氨酸上，GDH 放出 NH₃，在肝里经尿素循环变成尿素。'},{t:'直接脱出 NH₃ → 随血液游走 → 肾排出',fb:'游离氨有毒，不能直接在血里运输，要靠谷氨酰胺、丙氨酸这些载体。'},{t:'谷氨酸 → 谷氨酰胺 → 尿素（不经过氨）',fb:'谷氨酰胺到了肝、肾，要先被水解放出 NH₃，才能进尿素循环。'}],null,()=>go('c2end'))},
+ draw(){const L=['氨基酸','谷氨酸','NH₃','尿素'],cl=[CY,GOLD,RED,GRN],xs=[330,760,1190,1620];L.forEach((s,i)=>{if(i>0)AR(xs[i-1]+115,330,xs[i]-115,330,BONE2);CP(s,xs[i],330,220,80,cl[i])});T2('转氨',545,280,GOLD,26);T2('GDH',975,280,GOLD,26);T2('尿素循环',1405,280,GOLD,26)}},
+c2end:{enter(){addBtn('再玩第 2 章',1500,880,300,64,()=>{free=0;freeT=0;go('c2a')});addBtn('回到第 1 章',1100,880,340,64,()=>{CHAP=1;free=0;freeT=0;go('open')});addBtn('古堡地图',680,880,380,64,()=>go('pxmap'))},
+ draw(){const a=ease(st/0.8);ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(8,20,22,0.95)';ctx.fillRect(300,150,1320,760);ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.strokeRect(300,150,1320,760);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='700 56px '+SERIF;ctx.fillText('第 2 章 · 完成',350,225);
+  ctx.fillStyle=BONE;ctx.font='400 36px '+SERIF;['你亲手看到了：','① 转氨基只换手，GDH 氧化脱氨才放出 NH₃；','② 氨靠谷氨酰胺、丙氨酸这两种无毒载体运输；','③ 肝里经尿素循环合成尿素，耗 4 个高能磷酸键；','④ 尿素合成受阻 → 高血氨 → 脑内 α-KG 被消耗。'].forEach((s,i)=>ctx.fillText(s,350,320+i*66));
+  ctx.fillStyle=RUST;ctx.font='600 36px '+SERIF;ctx.fillText('氨基的去路查清了：变成尿素，随尿排出。',350,650);ctx.fillStyle=BONE2;ctx.font='400 32px '+SERIF;ctx.fillText('下一章：碳骨架去哪儿 · 一碳单位 · 特殊氨基酸',350,720);ctx.restore()}},
+arc:{enter(){CHAP=3;PXR=0;free=0;freeT=0;LVR=LV.map(l=>arcLoad(l.k));addBtn('◀ 古堡地图',80,990,300,60,()=>go('pxmap'))},
+ down(){for(let i=0;i<LV.length;i++){const r=arcCard(i);if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){tone(520,0.12,'square',0.05);arcStart(i);return}}},
+ draw(){const a0=ease(st/0.5);T2('闯关刷分',960,190,GOLD,72,700,'center',a0);T2('全是基础题 · 先求对，再求快 · 不断刷新自己的最高纪录',960,268,BONE2,32,400,'center',a0);
+  LV.forEach((l,i)=>{const r=arcCard(i),R=LVR[i]||{b:0,a:0,n:0},a=ease((st-0.15-i*0.08)/0.4);if(a<=0)return;const x=r[0],y=r[1],w=r[2],h=r[3],hv=mx>=x&&mx<=x+w&&my>=y&&my<=y+h,yy=y+(1-a)*30-(hv?8:0),cx=x+w/2;
+   ctx.save();ctx.globalAlpha=a;ctx.fillStyle=hv?'rgba(30,70,76,0.95)':'rgba(10,28,32,0.92)';ctx.fillRect(x,yy,w,h);ctx.strokeStyle=hv?l.c:'rgba(150,200,200,0.35)';ctx.lineWidth=hv?3:2;ctx.strokeRect(x,yy,w,h);ctx.fillStyle=l.c;ctx.fillRect(x,yy,w,10);ctx.restore();
+   T2(l.n,cx,yy+75,BONE,46,700,'center',a);T2(l.s,cx,yy+125,BONE2,26,400,'center',a);T2(l.m+' 题 · 不限时 · 越快越好',cx,yy+165,BONE2,24,400,'center',a);
+   T2('最高分',cx,yy+225,BONE2,26,400,'center',a);T2(R.b?String(R.b):'—',cx,yy+282,R.b?GOLD:BONE2,60,700,'center',a);
+   T2('首答最多 '+(R.n?(R.bc||0)+' / '+l.m:'—'),cx,yy+345,BONE,26,400,'center',a);T2('已刷 '+(R.n||0)+' 次',cx,yy+385,BONE2,24,400,'center',a)});
+  T2('计分：首答答对每题 100 ｜ 答对 9 题起加速度分 = 5940 ÷ (60 + 用时秒数) ｜ 速度不能替代正确率',960,830,BONE,28,400,'center',a0);T2('点卡片开始 · 键盘 1–4 选答案 · Enter 下一题 · 连对 3、5、10 题逐排点灯',960,880,BONE2,26,400,'center',a0)}},
+arcq:{enter(){if(!AQ)arcBuild(AL);CHAP=PXR?10+PXR:3;arcBtns()},
+ down(){const A=AQ;if(!A||A.ph)return;for(let i=0;i<A.rects.length;i++){const r=A.rects[i];if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){arcAns(i);return}}},
+ draw(dt){arcQDraw(dt)}},
+arcend:{enter(){if(!AQ){go('arc');return}addBtn('⟳ 再刷一次',1460,960,380,64,()=>arcStart(AL));addBtn(PXR?'◀ 回本章':'换一关',1060,960,340,64,()=>go(PXR?'pxhub':'arc'));if(AQ.nr&&AQ.prev>0){flash=0.5;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.08),i*130))}},
+ draw(){const A=AQ;if(!A)return;const L=LV[AL],n=A.qs.length,a0=ease(st/0.6),g=ease((st-0.3)/0.5);
+  ctx.save();ctx.globalAlpha=a0;ctx.fillStyle='rgba(8,20,22,0.95)';ctx.fillRect(200,130,1520,800);ctx.strokeStyle=L.c;ctx.lineWidth=3;ctx.strokeRect(200,130,1520,800);ctx.restore();
+  T2(L.n+(PXR?' · 纪录局结算':' · 结算'),250,195,GOLD,48,700,'left',a0);
+  const G=A.ok>=n?['S',GOLD,'全对！再快一点分更高']:A.ok>=n-1?['A',GRN,'速度分已点亮']:A.ok>=n-2?['B',CY,'差一题点亮速度分']:['C',RED,'先求对，再求快'];
+  T2(G[0],1540,330,G[1],220,700,'center',g);T2(G[2],1540,480,BONE2,28,400,'center',g);
+  T2('得分',250,265,BONE2,28,400,'left',a0);T2(String(Math.round(A.sc*clamp(st/1.0))),250,340,GOLD,100,700,'left',a0);
+  if(A.nr&&A.prev>0)T2('★ 新纪录！ 原纪录 '+A.prev,700,320,RUST,40,700,'left',(0.65+0.35*Math.sin(st*6))*g);
+  else if(A.prev===0)T2('首条纪录已保存',700,320,BONE2,32,400,'left',g);
+  else T2('最高分 '+A.prev+' · 还差 '+(A.prev-A.sc),700,320,BONE2,32,400,'left',g);
+  T2('= 100 × '+A.ok+' + 速度分 '+A.spd,700,372,BONE2,26,400,'left',g);
+  [['首答答对',A.ok+' / '+n],['有效用时',A.T+' 秒'],['基础分',String(A.base)],['速度分',A.spd?String(A.spd):'答对 '+(n-1)+' 题解锁']].forEach((s,i)=>{const x=250+i*290;T2(s[0],x,430,BONE2,26,400,'left',g);T2(s[1],x,478,BONE,34,700,'left',g)});
+  T2(A.tip||'',250,540,RUST,32,700,'left',g);
+  T2(A.mcb>=10?'十连 · 整座城堡亮灯':'最长连对 ×'+A.mcb,1540,560,A.mcb>=10?GOLD:BONE2,28,700,'center',g);
+  const WQ=A.qs.filter(p=>p.r!==1);T2(WQ.length?'错题回顾（'+WQ.length+' 道）':'全对，没有错题',250,610,WQ.length?RUST:GRN,32,700,'left',g);
+  ctx.save();ctx.globalAlpha=g;ctx.textAlign='left';ctx.textBaseline='middle';
+  WQ.slice(0,3).forEach((p,k)=>{const y=665+k*88;ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText(cut('✘ '+p.q,1380),250,y);ctx.fillStyle=GRN;ctx.font='600 28px '+SERIF;ctx.fillText(cut('→ '+p.o.find(o=>o.ok).t,1380),280,y+38)});
+  if(WQ.length>3){ctx.fillStyle=BONE2;ctx.font='400 26px '+SERIF;ctx.fillText('…还有 '+(WQ.length-3)+' 道，再刷一次就能看到',250,912)}
+  if(!WQ.length){ctx.fillStyle=BONE;ctx.font='400 30px '+SERIF;ctx.fillText('用时越短，速度分越高：5940 ÷ (60 + 用时秒数)。',250,670)}
+  ctx.restore()}},
+pxplay:{enter(){if(!PG)pxInit(PXC,'g',0);CHAP=10+PG.c;free=0;freeT=0;if(PG.t<0.01&&PG.si===0&&!PG.done){const L=pxL();if(L.fx)L.fx()}pxBtns()},
+ down(){pxDown()},move(){pxMove()},up(){pxUp()},draw(dt){pxDraw(dt)}},
+pxmap:{enter(){CHAP=10;PXR=0;free=0;freeT=0;PXM=[1,2,3,4].map(c=>Object.assign(pxLoad(c),{rb:arcLoad(LV[PXD[c].bank].k).b||0}));
+  addBtn('⚡ 闯关刷分',1480,975,360,64,()=>{PXR=0;go('arc')});addBtn('◀ 开场',80,975,220,64,()=>{CHAP=1;free=0;freeT=0;go('open')});addBtn('新屋 · 蛋白质生物合成（7 幕）',640,975,560,64,()=>pxStart(61,'g',0))},
+ down(){for(let c=1;c<=4;c++){const r=pxMapR(c);if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){tone(520,0.12,'square',0.05);PXC=c;go('pxhub');return}}},
+ draw(){ctx.save();ctx.fillStyle='rgba(4,12,15,0.86)';ctx.fillRect(0,0,W,H);ctx.restore();const a0=ease(st/0.5);T2('古堡地图',960,165,GOLD,60,700,'center',a0);T2('四间屋子连成一张代谢地图 · 点一间进去',960,218,BONE2,26,400,'center',a0);
+  for(let c=1;c<=4;c++){const D=PXD[c],R=PXM[c-1]||{},r=pxMapR(c),x=r[0],y=r[1],w=r[2],h=r[3],a=ease((st-0.1-c*0.08)/0.4);if(a<=0)continue;const hv=mx>=x&&mx<=x+w&&my>=y&&my<=y+h,yy=y+(1-a)*30-(hv?8:0),cx=x+w/2;
+   ctx.save();ctx.globalAlpha=a;ctx.fillStyle=hv?'rgba(30,70,76,0.95)':'rgba(10,28,32,0.92)';ctx.fillRect(x,yy,w,h);ctx.strokeStyle=hv?D.c:'rgba(150,200,200,0.35)';ctx.lineWidth=hv?3:2;ctx.strokeRect(x,yy,w,h);ctx.fillStyle=D.c;ctx.fillRect(x,yy,w,10);ctx.restore();
+   T2(D.k,x+30,yy+62,D.c,52,700,'left',a);T2(D.n,cx,yy+140,BONE,46,700,'center',a);T2(D.p,cx,yy+192,BONE2,28,400,'center',a);T2('“'+D.q+'”',cx,yy+250,BONE,25,400,'center',a);
+   pxStars(cx,yy+322,R.s||0,40,a);T2('纪录局最高 '+(R.rb||'—'),cx,yy+385,R.rb?GOLD:BONE2,28,600,'center',a);T2('已完成 '+(R.n||0)+' 局',cx,yy+425,BONE2,24,400,'center',a);pxDeco(cx-110,yy+478,R.n||0,a)}
+  [[1,2,'谷氨酸放出的氨'],[2,3,'耗能账单'],[3,4,'丙酮酸 → 乙酰CoA']].forEach(l=>{const x1=pxMapR(l[0])[0]+200,x2=pxMapR(l[1])[0]+200;AR(x1+70,822,x2-70,822,BONE2,a0);T2(l[2],(x1+x2)/2,850,BONE2,22,400,'center',a0)});
+  ctx.save();ctx.globalAlpha=a0*0.8;ctx.strokeStyle=RUST;ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(760,795);ctx.lineTo(760,900);ctx.lineTo(1600,900);ctx.lineTo(1600,795);ctx.stroke();ctx.restore();T2('延胡索酸票根：尿素循环 ⇄ 三羧酸循环',1180,926,RUST,22,600,'center',a0)}},
+pxhub:{enter(){const c=PXC,D=PXD[c];CHAP=10+c;PXR=0;free=0;freeT=0;const AB=D.bank!=null?arcLoad(LV[D.bank].k):{};PXH=Object.assign(pxLoad(c),{rb:AB.b||0,bc:AB.bc||0});
+  const first=D.story?()=>{CHAP=1;free=0;freeT=0;go('open')}:()=>pxStart(c,PXH.g?'f':'g',0);
+  addBtn(D.story?'进入剧情 ▶':PXH.g?'自己走一遍 ▶':'开始带练 ▶',1440,860,400,70,first);
+  if(D.bank==null){if(PXH.g)addBtn('带练',1440,945,400,60,()=>pxStart(c,'g',0))}else if(!D.story&&PXH.g){addBtn('带练',1440,945,190,60,()=>pxStart(c,'g',0));addBtn('纪录局',1650,945,190,60,()=>{PXR=c;arcStart(D.bank)})}else addBtn('纪录局（10 题）',1440,945,400,60,()=>{PXR=c;arcStart(D.bank)});
+  addBtn('◀ 地图',80,975,220,64,()=>go('pxmap'));if(!D.story)addBtn('知识卡',330,975,220,64,()=>go('pxcard'))},
+ down(){const D=PXD[PXC];if(D.story)return;for(let i=0;i<D.lv.length;i++){const r=pxHubR(i);if(mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3]){tone(520,0.12,'square',0.05);pxStart(PXC,'g',i);return}}},
+ draw(){ctx.save();ctx.fillStyle='rgba(4,12,15,0.86)';ctx.fillRect(0,0,W,H);ctx.restore();const c=PXC,D=PXD[c],R=PXH||{},a0=ease(st/0.5);
+  T2(D.k+'  '+D.n+' · '+D.p,100,170,D.c,48,700,'left',a0);T2('“'+D.q+'”',100,232,BONE,34,600,'left',a0);T2(D.intro,100,280,BONE2,24,400,'left',a0);
+  const rows=D.story?D.rows.map(s=>({n:s,sum:''})):D.lv;
+  rows.forEach((L,i)=>{const r=pxHubR(i),a=ease((st-0.1-i*0.06)/0.4);if(a<=0)return;const hv=!D.story&&mx>=r[0]&&mx<=r[0]+r[2]&&my>=r[1]&&my<=r[1]+r[3];ctx.save();ctx.globalAlpha=a;ctx.fillStyle=hv?'rgba(30,70,76,0.95)':'rgba(10,28,32,0.88)';ctx.fillRect(r[0],r[1],r[2],r[3]);ctx.strokeStyle=hv?D.c:'rgba(150,200,200,0.25)';ctx.lineWidth=2;ctx.strokeRect(r[0],r[1],r[2],r[3]);ctx.restore();
+   T2(L.n,r[0]+28,r[1]+36,hv?D.c:BONE,28,700,'left',a);if(L.sum){ctx.save();ctx.font='400 22px '+SERIF;const s=cut(L.sum,860);ctx.restore();T2(s,r[0]+330,r[1]+36,BONE2,22,400,'left',a)}if(hv)T2('从这间开始 ▶',r[0]+r[2]-24,r[1]+36,D.c,22,600,'right',a)});
+  T2('通关后能说清：“'+D.line+'”',100,880,BONE,28,600,'left',a0);
+  T2('本章星级',1640,300,BONE2,26,400,'center',a0);pxStars(1640,360,R.s||0,56,a0);['★ 完成任意一局','★★ 纪录局首答对 8 题','★★★ 纪录局全对'].forEach((s,i)=>T2(s,1640,418+i*28,BONE2,20,400,'center',a0));
+  T2('纪录局最高分',1640,525,BONE2,26,400,'center',a0);T2(R.rb?String(R.rb):'—',1640,580,R.rb?GOLD:BONE2,56,700,'center',a0);T2('首答最多 '+(R.bc?R.bc+' / 10':'—')+' · 已完成 '+(R.n||0)+' 局',1640,632,BONE,22,400,'center',a0);
+  T2(pxNextDeco(R.n||0),1640,672,BONE2,22,400,'center',a0);pxDeco(1530,722,R.n||0,a0);T2('外观奖励不加分，也不限次数',1640,800,BONE2,20,400,'center',a0)}},
+pxend:{enter(){const c=PG?PG.c:PXC,D=PXD[c];PXC=c;CHAP=10+c;PXH=pxLoad(c);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.2,'triangle',0.07),i*120));
+  if(D.bank!=null)addBtn('纪录局 ▶',1440,880,400,70,()=>{PXR=c;arcStart(D.bank)});addBtn('自己走一遍',1440,965,400,60,()=>pxStart(c,'f',0));
+  if(D.nx&&PXD[c+1])addBtn(D.nx,880,965,520,60,()=>pxStart(c+1,'g',0));addBtn('◀ 地图',80,975,220,64,()=>go('pxmap'));if(D.ext)addBtn(D.ext[0],330,975,520,64,D.ext[1])},
+ draw(){const c=PXC,D=PXD[c],R=PXH||{},a0=ease(st/0.6),g=ease((st-0.3)/0.5);pxBox(200,150,1520,700,D.c);
+  T2(D.hd+' · 完成'+(PG&&PG.m==='f'?'（自己走一遍）':''),250,215,GOLD,46,700,'left',a0);pxStars(1580,215,R.s||0,46,g);
+  T2('离开时能说清的一句话',250,300,BONE2,26,400,'left',g);ctx.save();ctx.globalAlpha=g;ctx.fillStyle=BONE;ctx.font='700 46px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';wrap('“'+D.line+'”',250,362,1420,58);ctx.restore();
+  T2('这一局：出错 '+(PG?PG.et:0)+' 次 · 「这回自己会了」×'+(PG?PG.stamps:0)+' · 本章已完成 '+(R.n||0)+' 局',250,470,BONE,30,400,'left',g);
+  T2('★ 完成一局 ｜ ★★ 纪录局首答对 8 题 ｜ ★★★ 纪录局全对。星级只升不降，速度不能替代正确率。',250,525,BONE2,24,400,'left',g);
+  T2(pxNextDeco(R.n||0)+'（外观奖励：不加分，不限次数）',250,578,BONE2,24,400,'left',g);pxDeco(300,650,R.n||0,g);
+  ctx.save();ctx.globalAlpha=g;ctx.fillStyle=RUST;ctx.font='600 30px '+SERIF;ctx.textAlign='left';ctx.textBaseline='middle';wrap(D.out,250,770,1420,40);ctx.restore()}},
+pxcard:{enter(){CHAP=10+PXC;addBtn('◀ 本章',80,975,220,64,()=>go('pxhub'));addBtn('开始带练 ▶',1480,975,360,64,()=>pxStart(PXC,'g',0))},
+ draw(){const D=PXD[PXC],a0=ease(st/0.5);pxBox(120,130,1680,820,D.c);T2('知识卡 · '+D.n+' · '+D.p,170,185,GOLD,42,700,'left',a0);
+  D.lv.forEach((L,i)=>{const y=250+i*76;T2(L.n,170,y,D.c,26,700,'left',a0);ctx.save();ctx.font='400 24px '+SERIF;const s=cut(L.sum,1340);ctx.restore();T2(s,400,y,BONE,24,400,'left',a0);T2('开场白：“'+L.in+'”',400,y+30,BONE2,20,400,'left',a0)});
+  const y0=250+D.lv.length*76+16;(D.facts||[]).forEach((f,i)=>T2('· '+f,170,y0+i*40,BONE2,24,400,'left',a0))}}
 };
-function header(){ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='600 32px '+SERIF;ctx.fillText('第 1 章 · 氨基换手',60,52);ctx.fillStyle=BONE2;ctx.font='400 24px '+SERIF;ctx.fillText('生化世界 · 氨基酸代谢研究所 · 肝细胞车间',60,90);ctx.restore()}
+function header(){ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=GOLD;ctx.font='600 32px '+SERIF;ctx.fillText(CHAP>=10?pxHd():CHAP===3?'闯关刷分 · 越基础越好':CHAP===2?'第 2 章 · 氨的去路':'第 1 章 · 氨基换手',60,52);ctx.fillStyle=BONE2;ctx.font='400 24px '+SERIF;ctx.fillText(CHAP>=10?'生化世界 · 代谢古堡'+(PXD[CHAP-10]?' · '+PXD[CHAP-10].p:''):'生化世界 · 氨基酸代谢研究所 · 肝细胞车间',60,90);ctx.restore()}
 function meter(){ctx.save();ctx.fillStyle='rgba(6,16,18,0.8)';ctx.fillRect(1460,24,400,110);ctx.strokeStyle=free>1?RED:TEAL;ctx.lineWidth=2;ctx.strokeRect(1460,24,400,110);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=BONE2;ctx.font='400 28px '+SERIF;ctx.fillText('游离氨 NH₃ 读数',1486,56);ctx.fillStyle=free>1?RED:GRN;ctx.font='700 56px '+SERIF;ctx.fillText(free.toFixed(1),1486,102);ctx.font='400 26px '+SERIF;ctx.fillText(free>1?'⚠ 超标':'正常',1700,102);ctx.restore()}
 function panel(){ctx.save();ctx.fillStyle='rgba(6,14,16,0.9)';ctx.fillRect(80,690,1760,330);ctx.strokeStyle='rgba(95,208,255,0.45)';ctx.lineWidth=2;ctx.strokeRect(80,690,1760,330);ctx.textBaseline='middle';ctx.textAlign='left';
  if(Q){ctx.fillStyle=GOLD;ctx.font='600 36px '+SERIF;wrap(Q.title,120,735,1680,44);Q.rects=[];Q.opts.forEach((o,i)=>{const x=110,y=790+i*70,w=1100,h=60;Q.rects.push([x,y,w,h]);const hv=!Q.ok&&mx>=x&&mx<=x+w&&my>=y&&my<=y+h;ctx.fillStyle=o.bad?'rgba(120,30,20,0.55)':(Q.ok&&o.ok)?'rgba(30,110,70,0.65)':hv?'rgba(60,130,140,0.5)':'rgba(30,60,66,0.55)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(150,200,200,0.4)';ctx.strokeRect(x,y,w,h);ctx.fillStyle=BONE;ctx.font='400 32px '+SERIF;ctx.fillText(String.fromCharCode(65+i)+'. '+o.t,x+20,y+31)});
@@ -203,10 +1328,10 @@ function panel(){ctx.save();ctx.fillStyle='rgba(6,14,16,0.9)';ctx.fillRect(80,69
 function drawBtns(){btns.forEach(b=>{const hv=mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h;ctx.save();ctx.fillStyle=hv?'#ff7a52':RUST;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#1a0a05';ctx.font='700 32px '+SERIF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.label,b.x+b.w/2,b.y+b.h/2);ctx.restore()})}
 function post(){const v=ctx.createRadialGradient(W/2,H/2,H*0.4,W/2,H/2,H*0.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.55)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);if(step==='open'&&st<1){ctx.fillStyle='rgba(0,0,0,'+(1-st)+')';ctx.fillRect(0,0,W,H)}if(flash>0){ctx.fillStyle='rgba(255,245,230,'+flash+')';ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-0.02)}}
 let last=performance.now();
-function frame(ts){const dt=Math.min(0.05,(ts-last)/1000);last=ts;st+=dt;free+=(freeT-free)*Math.min(1,dt*3);const s=ST[step];g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+function frame(ts,fx){if(window.__rec&&fx==null){requestAnimationFrame(frame);return}const dt=fx!=null?fx:Math.min(0.05,(ts-last)/1000);last=ts;st+=dt;free+=(freeT-free)*Math.min(1,dt*3);const s=ST[step];g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
  if(step==='open')openBg(st);else labBg(st);
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=false;ctx.drawImage(lo,0,0,W,H);
- s.draw(dt);if(step!=='open'){header();meter()}if(step!=='open'&&step!=='card'&&step!=='end')panel();drawBtns();post();requestAnimationFrame(frame)}
+ s.draw(dt);const AZ=step.slice(0,3)==='arc'||step.slice(0,2)==='px';if(step!=='open'){header();if(!AZ)meter()}if(!AZ&&['open','card','end','c2card','c2end'].indexOf(step)<0)panel();drawBtns();post();if(fx==null)requestAnimationFrame(frame)}
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*W/r.width;my=(e.clientY-r.top)*H/r.height}
 cv.addEventListener('pointermove',e=>{pos(e);if(drag){drag.x=mx;drag.y=my}const s=ST[step];if(s.move)s.move()});
 cv.addEventListener('pointerdown',e=>{pos(e);au();for(const b of btns){if(mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h){tone(520,0.12,'square',0.05);b.fn();return}}
@@ -216,6 +1341,6 @@ cv.addEventListener('pointerup',e=>{pos(e);const s=ST[step];if(s.up)s.up();drag=
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.transform='translate(-50%,-50%) scale('+s+')'}
 addEventListener('resize',fit);fit();
 const q=new URLSearchParams(location.search);
-Promise.resolve(document.fonts?document.fonts.ready:null).then(()=>{go(ST[q.get('step')]?q.get('step'):'open');if(q.get('freeze')!==null&&q.get('freeze')!==''){FZ=parseFloat(q.get('freeze'))||0}if(q.get('gate')){st=S2+8;od=LINES.length;odT=st;gT=st;}requestAnimationFrame(frame)});
+Promise.resolve(document.fonts?document.fonts.ready:null).then(()=>{if(['arc','arcq','arcend'].indexOf(q.get('step'))>=0)CHAP=3;if(q.get('ch'))PXC=Math.max(1,Math.min(67,+q.get('ch')||2));if(q.get('step')==='pxplay')pxInit(PXC,q.get('m'),+q.get('lv')||0);if(q.get('step')==='pxend'&&!PG)pxInit(PXC,'g',0);if(q.get('debug'))window.__px={PG:()=>PG,st:()=>step,go:go,start:pxStart,D:PXD,O:PXO,S:pxS,L:pxL,hold:pxHold,AQ:()=>AQ,tr:pxTry,ok:pxOK,dr:pxDraw,nx:pxNext,qa:pxQzAns,cd:pxCdClose,fr:(d)=>frame(performance.now(),d),cv:cv};if(['c2a','gdh','lc','tp','urea','hyper','c2card','c2final','c2end'].indexOf(q.get('step'))>=0)CHAP=2;go(ST[q.get('step')]?q.get('step'):'open');if(q.get('freeze')!==null&&q.get('freeze')!==''){FZ=parseFloat(q.get('freeze'))||0}if(q.get('gate')){st=S2+8;od=LINES.length;odT=st;gT=st;}requestAnimationFrame(frame)});
 })();
 </script></body></html>
